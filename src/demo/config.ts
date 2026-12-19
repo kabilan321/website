@@ -70,7 +70,22 @@ export const calculateEmi = (principal: number, months: number): number => {
 /* Solar savings calculator                                            */
 /* ------------------------------------------------------------------ */
 
-export const SOLAR = {
+/** Calculator values. The live values come from the admin Chatbot page (see src/lib/solar-settings.ts). */
+export type SolarValues = {
+  UNITS_PER_KW_PER_MONTH: number
+  ROOF_SQFT_PER_KW: number
+  TARIFF_PER_UNIT: number
+  COST_PER_WATT: { home: number; business: number }
+  PANEL_WP: number
+  MIN_KW: number
+  MAX_KW: { home: number; business: number }
+  LIFETIME_YEARS: number
+  TARIFF_ESCALATION_PERCENT: number
+  SUBSIDY: { perKwFirstTwo: number; thirdKw: number; cap: number }
+}
+
+/** Fallback values, used when the admin can't be reached. */
+export const SOLAR: SolarValues = {
   /** Units (kWh) generated per kW of panels per month. PLACEHOLDER (~4 units/kW/day). */
   UNITS_PER_KW_PER_MONTH: 120,
   /** Shadow-free roof area needed per kW. PLACEHOLDER. */
@@ -93,7 +108,7 @@ export const SOLAR = {
    * ₹30,000 per kW for the first 2 kW, ₹18,000 for the 3rd kW, capped at ₹78,000.
    */
   SUBSIDY: { perKwFirstTwo: 30000, thirdKw: 18000, cap: 78000 },
-} as const
+}
 
 export type PropertyType = 'home' | 'business'
 
@@ -124,42 +139,42 @@ export type SolarEstimate = {
 }
 
 /** Residential subsidy for a system size (PLACEHOLDER slabs above). */
-export const estimateSubsidy = (systemKw: number, propertyType: PropertyType): number => {
+export const estimateSubsidy = (systemKw: number, propertyType: PropertyType, v: SolarValues = SOLAR): number => {
   if (propertyType !== 'home') return 0
-  const { perKwFirstTwo, thirdKw, cap } = SOLAR.SUBSIDY
+  const { perKwFirstTwo, thirdKw, cap } = v.SUBSIDY
   const firstTwo = Math.min(systemKw, 2) * perKwFirstTwo
   const third = Math.max(0, Math.min(systemKw - 2, 1)) * thirdKw
   return Math.min(firstTwo + third, cap)
 }
 
 /** Illustrative solar estimate. Final figures come from the site survey. */
-export const calculateSolar = (input: SolarInput): SolarEstimate => {
+export const calculateSolar = (input: SolarInput, v: SolarValues = SOLAR): SolarEstimate => {
   const monthlyUnits =
-    input.mode === 'bill' ? input.monthlyBill / SOLAR.TARIFF_PER_UNIT : input.monthlyUnits
+    input.mode === 'bill' ? input.monthlyBill / v.TARIFF_PER_UNIT : input.monthlyUnits
 
-  const rawKw = monthlyUnits / SOLAR.UNITS_PER_KW_PER_MONTH
+  const rawKw = monthlyUnits / v.UNITS_PER_KW_PER_MONTH
   // Round up to the nearest 0.5 kW, within sensible limits.
   const systemKw = Math.min(
-    SOLAR.MAX_KW[input.propertyType],
-    Math.max(SOLAR.MIN_KW, Math.ceil(rawKw * 2) / 2),
+    v.MAX_KW[input.propertyType],
+    Math.max(v.MIN_KW, Math.ceil(rawKw * 2) / 2),
   )
 
-  const panelCount = Math.ceil((systemKw * 1000) / SOLAR.PANEL_WP)
-  const roofAreaNeededSqft = Math.round(systemKw * SOLAR.ROOF_SQFT_PER_KW)
-  const systemCost = Math.round(systemKw * 1000 * SOLAR.COST_PER_WATT[input.propertyType])
-  const subsidy = estimateSubsidy(systemKw, input.propertyType)
+  const panelCount = Math.ceil((systemKw * 1000) / v.PANEL_WP)
+  const roofAreaNeededSqft = Math.round(systemKw * v.ROOF_SQFT_PER_KW)
+  const systemCost = Math.round(systemKw * 1000 * v.COST_PER_WATT[input.propertyType])
+  const subsidy = estimateSubsidy(systemKw, input.propertyType, v)
   const netCost = systemCost - subsidy
 
-  const generatedUnits = systemKw * SOLAR.UNITS_PER_KW_PER_MONTH
-  const monthlySavings = Math.round(Math.min(generatedUnits, monthlyUnits) * SOLAR.TARIFF_PER_UNIT)
+  const generatedUnits = systemKw * v.UNITS_PER_KW_PER_MONTH
+  const monthlySavings = Math.round(Math.min(generatedUnits, monthlyUnits) * v.TARIFF_PER_UNIT)
   const yearlySavings = monthlySavings * 12
 
   // Long-term savings with a yearly tariff increase (geometric series).
-  const g = SOLAR.TARIFF_ESCALATION_PERCENT / 100
+  const g = v.TARIFF_ESCALATION_PERCENT / 100
   const lifetimeSavings = Math.round(
     g === 0
-      ? yearlySavings * SOLAR.LIFETIME_YEARS
-      : (yearlySavings * ((1 + g) ** SOLAR.LIFETIME_YEARS - 1)) / g,
+      ? yearlySavings * v.LIFETIME_YEARS
+      : (yearlySavings * ((1 + g) ** v.LIFETIME_YEARS - 1)) / g,
   )
 
   return {
@@ -179,16 +194,34 @@ export const calculateSolar = (input: SolarInput): SolarEstimate => {
 }
 
 /* ------------------------------------------------------------------ */
-/* Contact details (placeholders)                                      */
+/* Company & contact details (from the Ecozynth company profile)       */
 /* ------------------------------------------------------------------ */
 
+/** Company facts from the Ecozynth company profile. */
+export const COMPANY = {
+  name: 'Ecozynth',
+  legalName: 'Ecozynth Innovations Private Limited',
+  incorporatedYear: 2023,
+  founder: { name: 'Vasudevan V.M', role: 'Founder & Director' },
+  tagline: 'Reliable solar. Responsible future.',
+} as const
+
+/** All sales/support numbers. The first one is the main number. */
+export const PHONES = [
+  { display: '+91 82969 70769', href: 'tel:+918296970769' },
+  { display: '+91 90360 61701', href: 'tel:+919036061701' },
+  { display: '+91 87928 36706', href: 'tel:+918792836706' },
+] as const
+
 export const CONTACT = {
-  phoneDisplay: '+91 98765 43210',
-  phoneHref: 'tel:+919876543210',
-  whatsappDisplay: '+91 98765 43210',
-  /** Placeholder: the real WhatsApp link (wa.me/…) comes later. */
-  whatsappHref: '#',
-  email: 'hello@ecozynth.example',
-  address: 'Lorem Ipsum Road, Sector 00, Bengaluru, Karnataka 560001',
+  phoneDisplay: PHONES[0].display,
+  phoneHref: PHONES[0].href,
+  /** PLACEHOLDER: confirm which number is on WhatsApp. */
+  whatsappDisplay: PHONES[0].display,
+  whatsappHref: 'https://wa.me/918296970769',
+  email: 'sales@ecozynth.com',
+  address:
+    '2nd Floor, No. 9M-326, 9th Main Road, 4th Cross, 1st Block HRBR Layout, Kalyan Nagar, Bengaluru, Karnataka 560043',
+  /** PLACEHOLDER: confirm office hours. */
   hours: 'Mon–Sat, 9:30 am – 6:30 pm',
 } as const

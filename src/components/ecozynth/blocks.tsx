@@ -1,12 +1,14 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import type { SiteImage } from '@/demo/data/images'
 import type { Division, IconName } from '@/demo/data/types'
 import { loremParagraphs } from '@/demo/data/lorem'
 
 import { Breadcrumbs, type Crumb } from './Breadcrumbs'
 import { Icon } from './icons'
 import { Placeholder } from './Placeholder'
+import { ResponsiveImage } from './ResponsiveImage'
 import { cn } from './ui/cn'
 import { Card, Container, PageHeader } from './ui/layout'
 
@@ -72,6 +74,50 @@ export const LoremSection = ({
   )
 }
 
+/** Heading + real paragraphs, optionally with a placeholder image beside it. */
+export const TextSection = ({
+  title,
+  paragraphs,
+  image,
+  photo,
+  tone = 'neutral',
+  id,
+  level = 'h2',
+}: {
+  title: string
+  paragraphs: string[]
+  /** Placeholder icon, used when there is no photo yet. */
+  image?: IconName
+  /** Real photo shown beside the text (takes priority over `image`). */
+  photo?: SiteImage
+  tone?: Division | 'neutral'
+  id?: string
+  level?: 'h2' | 'h3'
+}) => {
+  const Heading = level
+  return (
+    <section className={cn('py-6', (photo || image) && 'grid items-center gap-6 md:grid-cols-2')} id={id}>
+      <div>
+        <Heading className={cn('font-semibold', level === 'h2' ? 'text-xl sm:text-2xl' : 'text-lg')}>
+          {title}
+        </Heading>
+        {paragraphs.map((text) => (
+          <p className="mt-3 text-muted" key={text}>
+            {text}
+          </p>
+        ))}
+      </div>
+      {photo ? (
+        <div className="aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] shadow-sm">
+          <ResponsiveImage image={photo} sizes="(min-width: 768px) 50vw, 100vw" />
+        </div>
+      ) : image ? (
+        <Placeholder aspect="4/3" icon={image} tone={tone} />
+      ) : null}
+    </section>
+  )
+}
+
 export type TileItem = {
   title: string
   text?: string
@@ -79,6 +125,8 @@ export type TileItem = {
   icon?: IconName
   tone?: Division | 'neutral'
   meta?: string
+  /** Real photo for `withImage` grids; falls back to a placeholder. */
+  image?: SiteImage
 }
 
 /** Grid of simple cards (icon/placeholder + title + text). */
@@ -103,7 +151,13 @@ export const TileGrid = ({
       const body = (
         <>
           {withImage ? (
-            <Placeholder aspect="video" className="rounded-none" icon={item.icon} tone={item.tone} />
+            item.image ? (
+              <div className="aspect-video overflow-hidden">
+                <ResponsiveImage image={item.image} sizes={columns === 2 ? '(min-width: 640px) 50vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} />
+              </div>
+            ) : (
+              <Placeholder aspect="video" className="rounded-none" icon={item.icon} tone={item.tone} />
+            )
           ) : null}
           <div className="flex flex-1 flex-col gap-2 p-4">
             {!withImage && item.icon ? (
@@ -137,20 +191,25 @@ export const TileGrid = ({
   </ul>
 )
 
-/** Numbered steps ("How it works"). */
-export const Steps = ({ steps }: { steps: string[] }) => (
+export type StepItem = string | { title: string; text?: string }
+
+/** Numbered steps ("How it works"). A step is a title, or a title with a short explanation. */
+export const Steps = ({ steps }: { steps: StepItem[] }) => (
   <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    {steps.map((step, i) => (
-      <li key={step}>
-        <Card className="h-full p-4">
-          <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand-green-dark text-sm font-semibold text-surface">
-            {i + 1}
-          </span>
-          <h3 className="mt-3 font-semibold">{step}</h3>
-          <p className="mt-1 text-sm text-muted">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-        </Card>
-      </li>
-    ))}
+    {steps.map((step, i) => {
+      const { title, text } = typeof step === 'string' ? { title: step, text: undefined } : step
+      return (
+        <li key={title}>
+          <Card className="h-full p-4">
+            <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand-green-dark text-sm font-semibold text-surface">
+              {i + 1}
+            </span>
+            <h3 className="mt-3 font-semibold">{title}</h3>
+            {text ? <p className="mt-1 text-sm text-muted">{text}</p> : null}
+          </Card>
+        </li>
+      )
+    })}
   </ol>
 )
 

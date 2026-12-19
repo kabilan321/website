@@ -6,7 +6,7 @@ import { AnnouncementBar } from '@/components/ecozynth/layout/AnnouncementBar'
 import { DemoToaster } from '@/components/ecozynth/layout/DemoToaster'
 import { Footer } from '@/components/ecozynth/layout/Footer'
 import { Header } from '@/components/ecozynth/layout/Header'
-import { WhatsAppButton } from '@/components/ecozynth/layout/WhatsAppButton'
+import { ChatLauncher } from '@/components/ecozynth/chat/ChatLauncher'
 
 import './demo.css'
 
@@ -53,7 +53,7 @@ export default function DemoLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <Footer />
-        <WhatsAppButton />
+        <ChatLauncher />
         <DemoToaster />
       </body>
     </html>

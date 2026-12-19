@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { PageShell } from '@/components/ecozynth/blocks'
 import { ShopListing } from '@/components/ecozynth/ShopListing'
+import { getShopData } from '@/lib/catalog'
 
 export const metadata: Metadata = { title: 'Aqua Shop' }
 
@@ -10,14 +11,14 @@ export default async function AquaShopPage({
 }: {
   searchParams: Promise<{ category?: string; sort?: string }>
 }) {
-  const { category, sort } = await searchParams
+  const [{ category, sort }, { products, categories }] = await Promise.all([searchParams, getShopData('aqua')])
   return (
     <PageShell
       crumbs={[{ label: 'Aqua' }]}
-      description="Lorem ipsum dolor sit amet: water softeners, filters, cartridges and accessories."
+      description="Water softeners, shower, tap, tank and appliance filters, replacement cartridges and water testers, for softer water, healthier hair and skin, and longer-lasting appliances."
       title="Aqua products"
     >
-      <ShopListing category={category} division="aqua" sort={sort} />
+      <ShopListing categories={categories} category={category} division="aqua" products={products} sort={sort} />
     </PageShell>
   )
 }

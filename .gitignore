@@ -47,3 +47,6 @@ public/media
 *.db-journal
 *.db-wal
 *.db-shm
+
+# full-size photo originals (uploaded to R2 separately, never deployed)
+/originals

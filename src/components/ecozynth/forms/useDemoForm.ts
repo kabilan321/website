@@ -20,8 +20,11 @@ export const simulateSubmit = () => new Promise<void>((resolve) => setTimeout(re
 export const useDemoForm = <V extends Values>({
   initialValues,
   rules,
+  simulate = true,
 }: {
   initialValues: V
+  /** Add the fake 800 ms delay (demo forms only; real requests have their own). */
+  simulate?: boolean
   /** Static rules, or a function when rules depend on other values. */
   rules?: Rules<V> | ((values: V) => Rules<V>)
 }) => {
@@ -91,7 +94,7 @@ export const useDemoForm = <V extends Values>({
     if (!validate()) return
     setSubmitting(true)
     try {
-      await simulateSubmit()
+      if (simulate) await simulateSubmit()
       await onValid(values)
     } finally {
       setSubmitting(false)

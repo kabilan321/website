@@ -19,7 +19,7 @@ export default function ProfilePage() {
             { name: 'email', label: 'Email', type: 'email', required: true, full: true, defaultValue: 'demo@ecozynth.example' },
           ]}
           submitLabel="Save changes"
-          successText="Lorem ipsum: your profile was updated (demo only)."
+          successText="Your name, mobile number and email have been updated."
           successTitle="Profile saved"
         />
       </Card>

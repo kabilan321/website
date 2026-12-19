@@ -64,7 +64,7 @@ export const CartView = () => {
     return (
       <Card className="p-8 text-center">
         <p className="text-lg font-semibold">Your cart is empty</p>
-        <p className="mt-1 text-muted">Lorem ipsum dolor sit amet. Add a few dummy products to try the flow.</p>
+        <p className="mt-1 text-muted">Browse water filters, softeners and solar products to get started.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/aqua">Shop Aqua</ButtonLink>
           <ButtonLink href="/solar" variant="outline">

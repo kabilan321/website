@@ -81,6 +81,15 @@ type BaseProduct = {
   variants?: ProductVariant[]
   faqs: ProductFaq[]
   reviews: Review[]
+  /** Real product photos (Medusa / R2). Placeholders are shown when absent. */
+  images?: string[]
+  /** Category name when the category isn't in the demo category list (Medusa). */
+  categoryName?: string
+  /** Specifications from the admin's custom fields (Medusa products). */
+  customSpecs?: { label: string; value: string }[]
+  /** No price set yet: show "Price on request" instead of ₹0. */
+  priceOnRequest?: boolean
+  source?: 'medusa'
 }
 
 export type AquaProduct = BaseProduct & {

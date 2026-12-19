@@ -3,21 +3,51 @@ import Link from 'next/link'
 
 import { TileGrid } from '@/components/ecozynth/blocks'
 import { DummyForm } from '@/components/ecozynth/forms/DummyForm'
-import { Placeholder } from '@/components/ecozynth/Placeholder'
+import { ResponsiveImage } from '@/components/ecozynth/ResponsiveImage'
 import { ProductGrid } from '@/components/ecozynth/ShopListing'
 import { SolarCalculatorDemo } from '@/components/ecozynth/SolarCalculatorDemo'
+import { getSolarValues } from '@/lib/solar-settings'
 import { ButtonLink } from '@/components/ecozynth/ui/Button'
+import { cn } from '@/components/ecozynth/ui/cn'
 import { Card, Container, Section, SectionHeading } from '@/components/ecozynth/ui/layout'
 import { Rating } from '@/components/ecozynth/ui/Rating'
 import { blogPosts } from '@/demo/data/blog'
+import { blogImages, siteImages } from '@/demo/data/images'
 import { aquaCategories, solarCategories } from '@/demo/data/categories'
 import { products } from '@/demo/data/products'
 import { testimonials } from '@/demo/data/testimonials'
-import { formatDate } from '@/demo/format'
+import { SOLAR } from '@/demo/config'
+import { formatDate, formatINR } from '@/demo/format'
 
 export const metadata: Metadata = { title: 'Home' }
 
-export default function HomePage() {
+const heroes = [
+  {
+    division: 'aqua',
+    image: siteImages.heroAqua,
+    objectPosition: 'object-[70%_40%]',
+    eyebrow: 'Ecozynth Aqua',
+    title: 'Clean, soft water for your home',
+    text: 'Water softeners and shower, tap, tank and appliance filters for Indian water conditions.',
+    primary: 'Shop Aqua',
+    secondary: 'Free water test',
+    secondaryHref: '/water-test',
+  },
+  {
+    division: 'solar',
+    image: siteImages.heroSolar,
+    objectPosition: 'object-[40%_60%]',
+    eyebrow: 'Ecozynth Solar',
+    title: 'Cut your electricity bill with rooftop solar',
+    text: `Subsidy up to ${formatINR(SOLAR.SUBSIDY.cap)} for homes, easy EMI options and installation by our own certified team.`,
+    primary: 'Shop Solar',
+    secondary: 'Free site survey',
+    secondaryHref: '/solar-quote',
+  },
+] as const
+
+export default async function HomePage() {
+  const solarValues = await getSolarValues()
   const bestsellers = [...products].sort((a, b) => a.featuredRank - b.featuredRank).slice(0, 8)
 
   return (
@@ -27,25 +57,30 @@ export default function HomePage() {
       {/* Dual hero */}
       <Section className="pt-6 sm:pt-8">
         <Container className="grid gap-4 md:grid-cols-2">
-          {(['aqua', 'solar'] as const).map((division) => (
-            <Card className="overflow-hidden" key={division}>
-              <Placeholder
-                aspect="wide"
-                className="rounded-none"
-                icon={division === 'aqua' ? 'droplet' : 'sun'}
-                label={division === 'aqua' ? 'Aqua hero image' : 'Solar hero image'}
-                tone={division}
-              />
-              <div className="p-5">
-                <p className="text-sm font-medium text-muted">{division === 'aqua' ? 'Ecozynth Aqua' : 'Ecozynth Solar'}</p>
-                <h2 className="mt-1 text-2xl font-semibold">
-                  {division === 'aqua' ? 'Lorem ipsum soft water' : 'Lorem ipsum solar power'}
-                </h2>
-                <p className="mt-2 text-muted">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.</p>
+          {heroes.map((hero) => (
+            <Card className="flex flex-col overflow-hidden" key={hero.division}>
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <ResponsiveImage className={hero.objectPosition} image={hero.image} priority sizes="(min-width: 768px) 50vw, 100vw" />
+                {/* Dark gradient at the bottom keeps the white heading readable on bright photos. */}
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <span
+                    className={cn(
+                      'inline-flex rounded-full px-3 py-1 text-xs font-semibold text-surface',
+                      hero.division === 'aqua' ? 'bg-aqua' : 'bg-solar',
+                    )}
+                  >
+                    {hero.eyebrow}
+                  </span>
+                  <h2 className="mt-2 text-2xl font-semibold text-surface drop-shadow-sm sm:text-3xl">{hero.title}</h2>
+                </div>
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <p className="text-muted">{hero.text}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <ButtonLink href={`/${division}`}>{division === 'aqua' ? 'Shop Aqua' : 'Shop Solar'}</ButtonLink>
-                  <ButtonLink href={division === 'aqua' ? '/water-test' : '/solar-quote'} variant="outline">
-                    {division === 'aqua' ? 'Free water test' : 'Free site survey'}
+                  <ButtonLink href={`/${hero.division}`}>{hero.primary}</ButtonLink>
+                  <ButtonLink href={hero.secondaryHref} variant="outline">
+                    {hero.secondary}
                   </ButtonLink>
                 </div>
               </div>
@@ -116,7 +151,7 @@ export default function HomePage() {
             <h2 className="text-xl font-semibold sm:text-2xl">How much can solar save you?</h2>
             <p className="mt-2 text-muted">Lorem ipsum dolor sit amet. Move the slider to see an illustrative estimate.</p>
           </div>
-          <SolarCalculatorDemo compact />
+          <SolarCalculatorDemo compact values={solarValues} />
         </Container>
       </Section>
 
@@ -164,6 +199,7 @@ export default function HomePage() {
               meta: `${p.category} · ${formatDate(p.date)}`,
               href: `/blog/${p.slug}`,
               icon: 'file' as const,
+              image: blogImages[p.slug],
             }))}
             withImage
           />

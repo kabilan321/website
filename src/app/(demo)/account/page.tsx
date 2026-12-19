@@ -29,12 +29,12 @@ export default function AccountOverviewPage() {
       <h2 className="mt-8 mb-4 text-lg font-semibold">Quick links</h2>
       <TileGrid
         items={[
-          { title: 'Orders', text: 'Lorem ipsum order history', icon: 'truck', href: '/account/orders' },
-          { title: 'Addresses', text: 'Lorem ipsum saved addresses', icon: 'building', href: '/account/addresses' },
-          { title: 'Warranties', text: 'Lorem ipsum registered products', icon: 'shield', href: '/account/warranties' },
-          { title: 'Service requests', text: 'Lorem ipsum tickets', icon: 'wrench', href: '/account/service-requests' },
-          { title: 'Profile', text: 'Lorem ipsum personal details', icon: 'user', href: '/account/profile' },
-          { title: 'Track an order', text: 'Lorem ipsum delivery status', icon: 'truck', href: '/track-order' },
+          { title: 'Orders', text: 'See past orders and download invoices', icon: 'truck', href: '/account/orders' },
+          { title: 'Addresses', text: 'Manage delivery addresses for faster checkout', icon: 'building', href: '/account/addresses' },
+          { title: 'Warranties', text: 'View registered products and warranty status', icon: 'shield', href: '/account/warranties' },
+          { title: 'Service requests', text: 'Follow installation, repair and AMC visits', icon: 'wrench', href: '/account/service-requests' },
+          { title: 'Profile', text: 'Update your name, mobile number and email', icon: 'user', href: '/account/profile' },
+          { title: 'Track an order', text: 'Check where your delivery is right now', icon: 'truck', href: '/track-order' },
         ]}
       />
     </AccountShell>

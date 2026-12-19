@@ -10,12 +10,14 @@ export const metadata: Metadata = { title: 'Saved Addresses' }
 
 const addresses = [
   defaultAddress,
-  { ...defaultAddress, id: 'addr-2', fullName: 'Demo Office', line1: 'Unit 4, Lorem Tech Park', isDefault: false },
+  { ...defaultAddress, id: 'addr-2', fullName: 'Demo Office', line1: 'Unit 4, 2nd Floor, Green Valley Business Centre',
+    line2: 'Outer Ring Road', isDefault: false },
 ]
 
 export default function AddressesPage() {
   return (
     <AccountShell current="/account/addresses" title="Saved addresses">
+      <p className="mb-4 text-muted">Addresses you save here appear at checkout, so you can order in fewer steps.</p>
       <div className="grid gap-4 md:grid-cols-2">
         {addresses.map((a) => (
           <Card className="p-4" key={a.id}>

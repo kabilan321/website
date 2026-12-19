@@ -4,9 +4,11 @@ import { notFound } from 'next/navigation'
 import { BlockTitle, TileGrid } from '@/components/ecozynth/blocks'
 import { Breadcrumbs } from '@/components/ecozynth/Breadcrumbs'
 import { Placeholder } from '@/components/ecozynth/Placeholder'
+import { ResponsiveImage } from '@/components/ecozynth/ResponsiveImage'
 import { ProductGrid } from '@/components/ecozynth/ShopListing'
 import { Card, Container } from '@/components/ecozynth/ui/layout'
 import { blogPosts, getBlogPost } from '@/demo/data/blog'
+import { blogImages } from '@/demo/data/images'
 import { getProduct } from '@/demo/data/products'
 import type { Product } from '@/demo/data/types'
 import { formatDate } from '@/demo/format'
@@ -21,6 +23,7 @@ export default async function BlogArticlePage({ params }: Props) {
   const post = getBlogPost((await params).slug)
   if (!post) notFound()
 
+  const cover = blogImages[post.slug]
   const products = post.relatedProductSlugs.map(getProduct).filter((p): p is Product => Boolean(p))
   const related = blogPosts.filter((p) => p.slug !== post.slug).slice(0, 3)
 
@@ -33,7 +36,13 @@ export default async function BlogArticlePage({ params }: Props) {
             {post.category} · {formatDate(post.date)} · {post.readTime}
           </p>
           <h1 className="mt-2 text-2xl font-semibold sm:text-4xl">{post.title}</h1>
-          <Placeholder aspect="video" className="mt-6" icon="file" label="Article hero image" />
+          {cover ? (
+            <div className="mt-6 aspect-video overflow-hidden rounded-[var(--radius-card)]">
+              <ResponsiveImage image={cover} priority sizes="(min-width: 768px) 768px, 100vw" />
+            </div>
+          ) : (
+            <Placeholder aspect="video" className="mt-6" icon="file" label="Article cover image" />
+          )}
 
           <Card className="mt-6 p-4">
             <p className="mb-2 font-semibold">Contents</p>
@@ -69,7 +78,7 @@ export default async function BlogArticlePage({ params }: Props) {
         <ProductGrid products={products} />
         <BlockTitle>Related articles</BlockTitle>
         <TileGrid
-          items={related.map((p) => ({ title: p.title, text: p.excerpt, meta: formatDate(p.date), href: `/blog/${p.slug}`, icon: 'file' as const }))}
+          items={related.map((p) => ({ title: p.title, text: p.excerpt, meta: formatDate(p.date), href: `/blog/${p.slug}`, icon: 'file' as const, image: blogImages[p.slug] }))}
           withImage
         />
       </Container>

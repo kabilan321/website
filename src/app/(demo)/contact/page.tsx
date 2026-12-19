@@ -4,22 +4,26 @@ import Link from 'next/link'
 
 import { BlockTitle, PageShell } from '@/components/ecozynth/blocks'
 import { DummyForm } from '@/components/ecozynth/forms/DummyForm'
+import { getShopProduct } from '@/lib/catalog'
 import { Placeholder } from '@/components/ecozynth/Placeholder'
 import { Card } from '@/components/ecozynth/ui/layout'
-import { CONTACT } from '@/demo/config'
+import { CONTACT, PHONES } from '@/demo/config'
 
 export const metadata: Metadata = { title: 'Contact Us' }
 
 const cards = [
-  { title: 'Call us', value: CONTACT.phoneDisplay, href: CONTACT.phoneHref, icon: Phone },
+  { title: 'Call us', value: PHONES.map((p) => p.display).join(' / '), href: CONTACT.phoneHref, icon: Phone },
   { title: 'WhatsApp', value: CONTACT.whatsappDisplay, href: CONTACT.whatsappHref, icon: MessageCircle },
   { title: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}`, icon: Mail },
   { title: 'Visit', value: CONTACT.address, href: '#map', icon: MapPin },
 ]
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
+  const handle = (await searchParams).product
+  const product = handle && /^[a-z0-9-]+$/i.test(handle) ? await getShopProduct(handle) : undefined
+  const productMessage = product ? `I have a question about ${product.name}.` : ''
   return (
-    <PageShell crumbs={[{ label: 'Contact' }]} description={`Lorem ipsum dolor sit amet. ${CONTACT.hours}.`} title="Contact us">
+    <PageShell crumbs={[{ label: 'Contact' }]} description={`Questions about a product, an order or a solar quote? Call, WhatsApp, email or send us a message. We are available ${CONTACT.hours}.`} title="Contact us">
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ title, value, href, icon: CardIcon }) => (
           <li key={title}>
@@ -38,12 +42,13 @@ export default function ContactPage() {
           <h2 className="mb-4 text-xl font-semibold">Send us a message</h2>
           <DummyForm
             collection="contact-messages"
+            productHandle={product?.slug}
             fields={[
               { name: 'name', label: 'Full name', type: 'name', required: true },
               { name: 'phone', label: 'Mobile number', type: 'phone', required: true },
               { name: 'email', label: 'Email', type: 'email', required: true, full: true },
-              { name: 'subject', label: 'Subject', type: 'select', required: true, options: ['Product question', 'Order help', 'Solar enquiry', 'Other'], full: true },
-              { name: 'message', label: 'Message', type: 'textarea', required: true },
+              { name: 'subject', label: 'Subject', type: 'select', required: true, options: ['Product question', 'Order help', 'Solar enquiry', 'Other'], full: true, defaultValue: product ? 'Product question' : undefined },
+              { name: 'message', label: 'Message', type: 'textarea', required: true, check: 'longText', defaultValue: productMessage },
             ]}
             referencePrefix="CT"
             submitLabel="Send message"

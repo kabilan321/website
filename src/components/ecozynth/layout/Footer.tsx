@@ -1,7 +1,7 @@
 import { ChevronDown, Facebook, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Twitter, Youtube } from 'lucide-react'
 import Link from 'next/link'
 
-import { CONTACT } from '@/demo/config'
+import { COMPANY, CONTACT } from '@/demo/config'
 import { footerColumns } from '@/demo/routes'
 
 import { Logo } from '../Logo'
@@ -27,7 +27,7 @@ export const Footer = () => (
         <div>
           <Logo size="lg" />
           <p className="mt-4 max-w-xs text-sm text-muted">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Clean water and clean energy for Indian homes.
+            Clean water and clean energy for Indian homes. Water softeners and filters, and rooftop solar with installation and after-sales support.
           </p>
           <ul className="mt-4 space-y-1 text-sm">
             <li>
@@ -116,7 +116,7 @@ export const Footer = () => (
           ))}
         </ul>
         <p className="text-sm text-muted">
-          © {new Date().getFullYear()} Ecozynth. All rights reserved. Demo preview, not a live store.
+          © {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved.
         </p>
       </div>
     </Container>

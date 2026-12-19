@@ -10,23 +10,63 @@ export default function DealerPage() {
   return (
     <PageShell
       crumbs={[{ label: 'Become a dealer' }]}
-      description="Lorem ipsum dolor sit amet. Partner with Ecozynth in your city."
+      description="Grow your business with water and solar products that customers need every day. Partner with Ecozynth in your city."
       title="Become a dealer / distributor"
     >
       <TileGrid
         items={[
-          { title: 'Lorem ipsum margins', text: 'Dolor sit amet consectetur.', icon: 'badge' },
-          { title: 'Lorem ipsum training', text: 'Dolor sit amet consectetur.', icon: 'wrench' },
-          { title: 'Lorem ipsum marketing', text: 'Dolor sit amet consectetur.', icon: 'image' },
-          { title: 'Lorem ipsum leads', text: 'Dolor sit amet consectetur.', icon: 'user' },
-          { title: 'Lorem ipsum support', text: 'Dolor sit amet consectetur.', icon: 'headset' },
-          { title: 'Lorem ipsum logistics', text: 'Dolor sit amet consectetur.', icon: 'truck' },
+          {
+            title: 'Healthy margins',
+            text: 'Attractive dealer pricing on Aqua and Solar products, with regular schemes on high-volume items.',
+            icon: 'badge',
+          },
+          {
+            title: 'Product and sales training',
+            text: 'Hands-on training for you and your team on products, water testing, solar sizing and selling.',
+            icon: 'wrench',
+          },
+          {
+            title: 'Marketing support',
+            text: 'Brochures, display material, social media creatives and co-branded promotions for your area.',
+            icon: 'image',
+          },
+          {
+            title: 'Lead sharing',
+            text: 'Enquiries from customers in your territory, including solar site surveys, are passed on to you.',
+            icon: 'user',
+          },
+          {
+            title: 'Technical and after-sales support',
+            text: 'A dedicated support line for installation help, troubleshooting, warranty claims and spares.',
+            icon: 'headset',
+          },
+          {
+            title: 'Reliable logistics',
+            text: 'Planned dispatches and stock support, so you can promise delivery dates with confidence.',
+            icon: 'truck',
+          },
         ]}
       />
       <BlockTitle>How it works</BlockTitle>
-      <Steps steps={['Apply online', 'Discovery call', 'Agreement', 'Start selling']} />
+      <Steps
+        steps={[
+          { title: 'Apply online', text: 'Fill in the short form below with your business details.' },
+          { title: 'Discovery call', text: 'Our partner team calls you to understand your market and answer questions.' },
+          { title: 'Agreement', text: 'We agree on territory, pricing and targets, and sign a simple dealer agreement.' },
+          { title: 'Start selling', text: 'You receive training, display material and your first stock to begin.' },
+        ]}
+      />
       <BlockTitle>Requirements</BlockTitle>
-      <CheckList items={['Lorem ipsum showroom or office', 'Dolor sit GST registration', 'Amet local sales team', 'Consectetur service capability']} />
+      <CheckList
+        items={[
+          'A showroom, shop or office in your city',
+          'Valid GST registration',
+          'A small sales team or field staff',
+          'Ability to install and service products, or a tie-up with local technicians',
+          'Experience in plumbing, electricals, water or solar is a plus',
+          'Commitment to honest selling and good customer service',
+        ]}
+      />
       <BlockTitle>Apply now</BlockTitle>
       <Card className="p-4 sm:p-6">
         <DummyForm
@@ -41,7 +81,7 @@ export default function DealerPage() {
             { name: 'gstin', label: 'GSTIN', type: 'gstin' },
             { name: 'businessType', label: 'Business type', type: 'select', options: ['Retailer', 'Distributor', 'Installer', 'Other'], required: true },
             { name: 'interest', label: 'Product interest', type: 'radio', required: true, options: ['Aqua', 'Solar', 'Both'] },
-            { name: 'message', label: 'Message', type: 'textarea' },
+            { name: 'message', label: 'Message', type: 'textarea', check: 'longText' },
           ]}
           referencePrefix="DL"
           submitLabel="Submit application"

@@ -33,7 +33,7 @@ export default function WaterTestPage() {
             { name: 'city', label: 'City', type: 'text', required: true },
             { name: 'source', label: 'Water source', type: 'radio', required: true, options: ['Borewell', 'Municipal', 'Tanker', 'Mixed'] },
             { name: 'problems', label: 'Problems you notice', type: 'checkboxes', options: ['Hair fall', 'Dry skin', 'White scaling', 'Stains', 'Bad taste/smell', 'Appliance damage'] },
-            { name: 'date', label: 'Preferred date', type: 'date', required: true },
+            { name: 'date', label: 'Preferred date', type: 'date', required: true, check: 'visitDate' },
             { name: 'slot', label: 'Time slot', type: 'select', options: ['9–12 am', '12–3 pm', '3–6 pm'], required: true },
           ]}
           referencePrefix="WT"

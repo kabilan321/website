@@ -9,6 +9,12 @@ import { redirects } from './redirects'
 
 const NEXT_PUBLIC_SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
+// Product photos uploaded in the Medusa admin (Cloudflare R2). Set
+// NEXT_PUBLIC_MEDIA_HOST (hostname only) when a custom media domain is added.
+const MEDIA_HOSTS = ['pub-cc3f8d05a0054951b28444b20d0dff6c.r2.dev', process.env.NEXT_PUBLIC_MEDIA_HOST].filter(
+  (host): host is string => Boolean(host),
+)
+
 const nextConfig: NextConfig = {
   // Temporarily required on Windows until Next.js fixes Turbopack Sass resolution.
   // See: https://github.com/vercel/next.js/issues/86431
@@ -35,6 +41,7 @@ const nextConfig: NextConfig = {
           protocol: url.protocol.replace(':', '') as 'http' | 'https',
         }
       }),
+      ...MEDIA_HOSTS.map((hostname) => ({ hostname, protocol: 'https' as const })),
     ],
   },
   reactStrictMode: true,

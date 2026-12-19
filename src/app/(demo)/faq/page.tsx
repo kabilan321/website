@@ -4,6 +4,7 @@ import { BlockTitle, PageShell } from '@/components/ecozynth/blocks'
 import { Accordion } from '@/components/ecozynth/ui/Accordion'
 import { ButtonLink } from '@/components/ecozynth/ui/Button'
 import { Card } from '@/components/ecozynth/ui/layout'
+import { CONTACT } from '@/demo/config'
 import { faqCategories, faqs } from '@/demo/data/faqs'
 
 export const metadata: Metadata = { title: 'FAQ' }
@@ -12,7 +13,7 @@ export default function FaqPage() {
   return (
     <PageShell
       crumbs={[{ label: 'Support' }, { label: 'FAQ' }]}
-      description="Lorem ipsum dolor sit amet. Answers to common questions."
+      description="Quick answers about orders, delivery, Aqua products, solar, warranty, service and payments."
       title="Frequently asked questions"
     >
       <nav aria-label="FAQ categories" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
@@ -39,7 +40,9 @@ export default function FaqPage() {
       <Card className="mt-10 flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-semibold">Still need help?</h2>
-          <p className="text-sm text-muted">Lorem ipsum dolor sit amet, our team is happy to help.</p>
+          <p className="text-sm text-muted">
+            Our support team can help with orders, products, solar quotes and service. We are available {CONTACT.hours}.
+          </p>
         </div>
         <ButtonLink href="/contact">Contact us</ButtonLink>
       </Card>

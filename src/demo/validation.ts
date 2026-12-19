@@ -70,6 +70,18 @@ export const notInPast =
   (value) =>
     asText(value) && asText(value) < todayISO() ? message : undefined
 
+/** Date input value must not be a Sunday (we don't visit on Sundays). */
+export const notSunday =
+  (message = 'We don’t visit on Sundays. Please choose another day'): Validator =>
+  (value) =>
+    asText(value) && new Date(`${asText(value)}T00:00:00`).getDay() === 0 ? message : undefined
+
+/** Plain number (commas allowed), e.g. a bill amount or roof area. */
+export const numeric =
+  (message = 'Enter numbers only'): Validator =>
+  (value) =>
+    asText(value) && !/^\d+(\.\d+)?$/.test(asText(value).replace(/,/g, '')) ? message : undefined
+
 /** File checks (type and size), client-side only. */
 export const file =
   (opts: { types: string[]; maxMb: number }): Validator =>

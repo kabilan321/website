@@ -4,17 +4,19 @@ import { BlockTitle, PageShell } from '@/components/ecozynth/blocks'
 import { ProductGrid } from '@/components/ecozynth/ShopListing'
 import { SolarCalculatorDemo } from '@/components/ecozynth/SolarCalculatorDemo'
 import { solarProducts } from '@/demo/data/products'
+import { getSolarValues } from '@/lib/solar-settings'
 
 export const metadata: Metadata = { title: 'Solar Savings Calculator' }
 
-export default function SolarCalculatorPage() {
+export default async function SolarCalculatorPage() {
+  const values = await getSolarValues()
   return (
     <PageShell
       crumbs={[{ label: 'Solar', href: '/solar' }, { label: 'Solar calculator' }]}
-      description="Lorem ipsum dolor sit amet. Move the slider to see an illustrative system size and savings."
+      description="Move the slider to your average monthly electricity bill to see a suggested system size, the estimated cost after subsidy and how much you could save. Your exact figures are confirmed after a free site survey."
       title="Solar savings calculator"
     >
-      <SolarCalculatorDemo />
+      <SolarCalculatorDemo values={values} />
       <BlockTitle>Recommended kits</BlockTitle>
       <ProductGrid products={solarProducts.filter((p) => p.requiresSurvey).slice(0, 4)} />
     </PageShell>

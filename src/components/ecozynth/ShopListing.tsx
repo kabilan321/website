@@ -1,8 +1,6 @@
 import Link from 'next/link'
 
-import { getCategoriesByDivision } from '@/demo/data/categories'
-import { getProductsByDivision } from '@/demo/data/products'
-import type { Division, Product } from '@/demo/data/types'
+import type { Category, Division, Product } from '@/demo/data/types'
 
 import { ProductCard } from './ProductCard'
 import { cn } from './ui/cn'
@@ -44,21 +42,27 @@ const chip = (active: boolean) =>
       : 'border-line bg-surface text-ink hover:bg-surface-hover',
   )
 
-/** Category chips + sort links + grid. State lives in the URL (?category=&sort=). */
+/**
+ * Category chips + sort links + grid. State lives in the URL (?category=&sort=).
+ * Products and categories come in through props (Medusa or demo data).
+ */
 export const ShopListing = ({
   division,
+  products,
+  categories,
   category,
   sort,
 }: {
   division: Division
+  products: Product[]
+  categories: Category[]
   category?: string
   sort?: string
 }) => {
   const base = `/${division}`
-  const categories = getCategoriesByDivision(division)
   const activeSort = SORTS.some((s) => s.value === sort) ? (sort as string) : 'featured'
   const list = sortProducts(
-    getProductsByDivision(division).filter((p) => !category || p.category === category),
+    products.filter((p) => !category || p.category === category),
     activeSort,
   )
   const href = (next: { category?: string; sort?: string }) => {
@@ -115,10 +119,12 @@ export const ShopListing = ({
         <ProductGrid products={list} />
       ) : (
         <div className="rounded-[var(--radius-card)] border border-line p-8 text-center">
-          <p className="font-medium">No products in this category yet.</p>
-          <Link className="mt-2 inline-flex min-h-11 items-center text-brand-green-dark underline" href={base}>
-            Clear filters
-          </Link>
+          <p className="font-medium">{category ? 'No products in this category yet.' : 'No products yet.'}</p>
+          {category ? (
+            <Link className="mt-2 inline-flex min-h-11 items-center text-brand-green-dark underline" href={base}>
+              Clear filters
+            </Link>
+          ) : null}
         </div>
       )}
     </div>

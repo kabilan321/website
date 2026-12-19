@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-import { calculateSolar, type PropertyType } from '@/demo/config'
+import { calculateSolar, SOLAR, type PropertyType, type SolarValues } from '@/demo/config'
 import { formatINR, formatNumber } from '@/demo/format'
 
 import { RadioGroup } from './forms/Fields'
@@ -10,10 +10,17 @@ import { ButtonLink } from './ui/Button'
 import { Card } from './ui/layout'
 
 /** Dummy calculator: bill slider + property type → live illustrative estimate. */
-export const SolarCalculatorDemo = ({ compact = false }: { compact?: boolean }) => {
+export const SolarCalculatorDemo = ({
+  compact = false,
+  values = SOLAR,
+}: {
+  compact?: boolean
+  /** Calculator values from the admin (getSolarValues); built-in fallback if missing. */
+  values?: SolarValues
+}) => {
   const [bill, setBill] = useState(3000)
   const [propertyType, setPropertyType] = useState<PropertyType>('home')
-  const result = calculateSolar({ mode: 'bill', monthlyBill: bill, monthlyUnits: 0, propertyType, roofAreaSqft: 0 })
+  const result = calculateSolar({ mode: 'bill', monthlyBill: bill, monthlyUnits: 0, propertyType, roofAreaSqft: 0 }, values)
 
   const rows = compact
     ? [
@@ -80,8 +87,12 @@ export const SolarCalculatorDemo = ({ compact = false }: { compact?: boolean }) 
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-xs text-muted">Illustrative estimate. Final figures after site survey.</p>
-        <ButtonLink className="mt-4" fullWidth href={compact ? '/solar-calculator' : '/solar-quote'}>
+        <p className="mt-3 text-xs text-muted">
+          {compact
+            ? 'Estimate only, based on typical tariffs and sunlight. Exact figures are confirmed after a free site survey.'
+            : 'Estimate only, based on typical electricity tariffs and sunlight. The government subsidy applies to homes only. Your exact system size, price and savings are confirmed after a free site survey.'}
+        </p>
+        <ButtonLink className="mt-4" fullWidth href={compact ? '/solar-calculator' : `/solar-quote?kw=${result.systemKw}&bill=${bill}`}>
           {compact ? 'Open full calculator' : 'Get exact quote'}
         </ButtonLink>
       </Card>
