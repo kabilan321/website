@@ -14,5 +14,11 @@ export const redirects: NextConfig['redirects'] = async () => {
     source: '/:path((?!ie-incompatible.html$).*)', // all pages except the incompatibility page
   }
 
-  return [internetExplorerRedirect]
+  // Pages that were removed: send old links to where the content lives now.
+  const removedPages = [
+    { source: '/solar-calculator', destination: '/#savings-calculator', permanent: false },
+    { source: '/water-test', destination: '/filter-guide', permanent: false },
+  ]
+
+  return [internetExplorerRedirect, ...removedPages]
 }

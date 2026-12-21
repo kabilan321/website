@@ -1,63 +1,76 @@
+import { Droplets, Search, Sun } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { PageShell, TileGrid } from '@/components/ecozynth/blocks'
+import { PageShell } from '@/components/ecozynth/blocks'
 import { SearchBox } from '@/components/ecozynth/layout/SearchBox'
 import { ProductGrid } from '@/components/ecozynth/ShopListing'
-import { blogPosts } from '@/demo/data/blog'
-import { formatDate } from '@/demo/format'
-import { searchProducts } from '@/demo/search'
+import { searchCatalog } from '@/lib/product-search'
 
-export const metadata: Metadata = { title: 'Search' }
+export const metadata: Metadata = { title: 'Search products' }
 
-const popular = ['shower filter', 'softener', 'solar kit', 'cartridge', 'inverter']
+const popular = ['Water softener', 'Shower filter', 'Tap filter', 'Solar kit', 'Inverter']
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const q = ((await searchParams).q ?? '').trim()
-  const productResults = q ? searchProducts(q) : []
-  const articleResults = q
-    ? blogPosts.filter((p) => `${p.title} ${p.excerpt} ${p.category}`.toLowerCase().includes(q.toLowerCase()))
-    : []
+const chip =
+  'inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-[13px] lg:min-h-9 font-medium hover:border-brand-green-dark/50 hover:bg-brand-green-light'
+
+/** Product search results. Only products are searched (not articles or pages). */
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>
+}) {
+  const q = ((await searchParams).q ?? '').trim().slice(0, 100)
+  const results = q ? await searchCatalog(q) : []
 
   return (
-    <PageShell crumbs={[{ label: 'Search' }]} title={q ? `Results for “${q}”` : 'Search'}>
-      <SearchBox className="mb-6 max-w-xl" initialQuery={q} key={q} />
+    <PageShell plain title={q ? `Results for “${q}”` : 'Search products'}>
+      <SearchBox className="mb-4 max-w-xl" initialQuery={q} key={q} />
 
-      {!q || (productResults.length === 0 && articleResults.length === 0) ? (
-        <div>
-          {q ? <p className="mb-3 font-medium">No results for “{q}”. Try one of these:</p> : <p className="mb-3 font-medium">Popular searches</p>}
-          <ul className="flex flex-wrap gap-2">
+      {q && results.length ? (
+        <>
+          <p className="mb-6 text-muted" role="status">
+            {results.length} {results.length === 1 ? 'product matches' : 'products match'}{' '}
+            <strong className="text-ink">“{q}”</strong>
+          </p>
+          <ProductGrid products={results} wide />
+        </>
+      ) : (
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+          {q ? (
+            <>
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <Search aria-hidden className="size-5 text-brand-green-dark" />
+                No products found for “{q}”
+              </h2>
+              <p className="mt-1 text-muted">Check the spelling, or try a simpler word.</p>
+            </>
+          ) : (
+            <h2 className="text-lg font-semibold">What are you looking for?</h2>
+          )}
+          <p className="mt-5 mb-2 text-sm font-medium">Popular searches</p>
+          <ul className="flex flex-wrap gap-1.5">
             {popular.map((term) => (
               <li key={term}>
-                <Link
-                  className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm hover:bg-surface-hover"
-                  href={`/search?q=${encodeURIComponent(term)}`}
-                >
+                <Link className={chip} href={`/search?q=${encodeURIComponent(term)}`}>
+                  <Search aria-hidden className="size-3.5 text-brand-green-dark" />
                   {term}
                 </Link>
               </li>
             ))}
           </ul>
+          <p className="mt-5 mb-2 text-sm font-medium">Or browse all products</p>
+          <div className="flex flex-wrap gap-1.5">
+            <Link className={chip} href="/aqua">
+              <Droplets aria-hidden className="size-4 text-aqua-ink" />
+              Aqua products
+            </Link>
+            <Link className={chip} href="/solar">
+              <Sun aria-hidden className="size-4 text-solar-ink" />
+              Solar products
+            </Link>
+          </div>
         </div>
-      ) : (
-        <>
-          <h2 className="mb-4 text-lg font-semibold">Products ({productResults.length})</h2>
-          {productResults.length ? <ProductGrid products={productResults} /> : <p className="text-muted">No products found.</p>}
-          <h2 className="mt-10 mb-4 text-lg font-semibold">Articles ({articleResults.length})</h2>
-          {articleResults.length ? (
-            <TileGrid
-              items={articleResults.map((p) => ({
-                title: p.title,
-                text: p.excerpt,
-                meta: formatDate(p.date),
-                href: `/blog/${p.slug}`,
-                icon: 'file' as const,
-              }))}
-            />
-          ) : (
-            <p className="text-muted">No articles found.</p>
-          )}
-        </>
       )}
     </PageShell>
   )

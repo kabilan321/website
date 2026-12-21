@@ -41,7 +41,7 @@ Market: India. Currency INR, formatted with `Intl.NumberFormat('en-IN', { style:
 | `aqua-accent` | `#0EA5B7` | Aqua division accents only (badges, tints, icons) |
 | `solar-accent` | `#F5A623` | Solar division accents only (badges, tints, icons) |
 
-- Fonts: **Poppins** (headings, via `next/font/google`, weights 500/600/700) and **Inter** (body).
+- Fonts: **Inter Tight** (headings, via `next/font/google`, weights 500/600/700) and **Manrope** (body and buttons, 400–700).
 - Logo files: `public/brand/logo.png` (transparent) and `public/brand/logo-on-white.jpg`.
 - Look and feel: clean, modern, trustworthy. Plenty of white space, `rounded-2xl` cards, soft shadows, subtle green gradients. Green is the main brand colour; aqua/solar accents are used lightly to tell the two divisions apart.
 - Add the brand tokens to the Tailwind theme so they are used as classes (`bg-brand-green`, `text-brand-slate`, etc.). Do not hardcode hex values inside components.

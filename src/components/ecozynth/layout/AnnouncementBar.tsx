@@ -1,6 +1,6 @@
 'use client'
 
-import { Sparkles, X } from 'lucide-react'
+import { Truck, X } from 'lucide-react'
 import Link from 'next/link'
 
 import { FREE_SHIPPING_THRESHOLD } from '@/demo/config'
@@ -14,16 +14,21 @@ export const AnnouncementBar = () => {
 
   return (
     <div className="bg-brand-slate-dark text-surface">
-      <div className="mx-auto flex max-w-7xl items-center gap-2 pr-1 pl-4 sm:pl-6 lg:pl-8">
-        <p className="flex min-w-0 flex-1 items-center justify-center gap-2 py-2 text-xs sm:text-sm">
-          <Sparkles aria-hidden className="size-4 shrink-0 text-brand-green" />
+      <div className="mx-auto flex max-w-[1440px] items-center gap-2 pr-1 pl-4 sm:pl-6 lg:pl-10 xl:pl-12">
+        {/* The whole line links to the Aqua shop, so it is easy to tap on phones */}
+        <Link
+          className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 text-[13px] sm:text-sm"
+          href="/aqua"
+        >
+          <Truck aria-hidden className="size-4 shrink-0 text-brand-green" />
           <span className="truncate">
-          Free shipping on orders above {formatINR(FREE_SHIPPING_THRESHOLD)} ·{' '}
-          <Link className="underline underline-offset-2" href="/solar-quote">
-            Book a free solar site survey
-          </Link>
+            Free shipping on Aqua orders above {formatINR(FREE_SHIPPING_THRESHOLD)}
+            <span className="hidden sm:inline">
+              {' · '}
+              <span className="underline underline-offset-2">Shop Aqua</span>
+            </span>
           </span>
-        </p>
+        </Link>
         <button
           aria-label="Dismiss announcement"
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-ui)] hover:bg-brand-slate"

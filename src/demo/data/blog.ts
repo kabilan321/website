@@ -2,7 +2,10 @@ import type { BlogPost, BlogSection } from './types'
 
 /** Builds a section with an id derived from its heading (used for the contents links). */
 const section = (heading: string, level: 2 | 3, paragraphs: string[]): BlogSection => ({
-  id: heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+  id: heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, ''),
   heading,
   level,
   paragraphs,
@@ -31,7 +34,7 @@ export const blogPosts: BlogPost[] = [
       section('2. Soap and shampoo do not lather', 3, [
         'Calcium and magnesium react with soap and stop it from foaming properly. You end up using more soap, shampoo and detergent than you should need.',
       ]),
-      section('3. Dry skin and hair fall', 3, [
+      section('3. Dry skin and rough hair', 3, [
         'Soap residue left by hard water can make skin feel tight and itchy and leave hair dull, rough and prone to breakage. Many people notice the difference within days of moving to a new city or flat.',
       ]),
       section('4. Spots on utensils and glasses', 3, [
@@ -55,6 +58,7 @@ export const blogPosts: BlogPost[] = [
       ]),
     ],
     relatedProductSlugs: ['shower-pure-15', 'tds-hardness-tester'],
+    tags: ['Hard water', 'Water test', 'Skin & hair', 'Home'],
   },
   {
     slug: 'how-much-does-rooftop-solar-cost',
@@ -71,11 +75,11 @@ export const blogPosts: BlogPost[] = [
         'A simple way to start is our solar calculator. Enter your monthly bill and it suggests a system size along with an indicative cost and subsidy.',
       ]),
       section('Subsidy and net cost', 2, [
-        'Homes that install on-grid rooftop solar can apply for central government support under the PM Surya Ghar: Muft Bijli Yojana. At the time of writing, the subsidy is ₹30,000 per kW for the first 2 kW and ₹18,000 for the third kW, up to a maximum of ₹78,000. Some states offer extra support on top of this.',
+        'Homes that install on-grid rooftop solar can apply for central government support under the PM Surya Ghar: Muft Bijli Yojana. At the time of writing, the subsidy is ₹30,000 per kW for the first 2 kW and ₹18,000 for the third kW, up to a maximum of ₹78,000. Some states offer extra support on top of this. The table below shows approximate figures for common home sizes.',
         'The subsidy is paid to your bank account after the system is installed, inspected and commissioned. Rates and rules can change, so always check the latest details on the official national portal or ask our team.',
       ]),
       section('Applying for PM Surya Ghar', 3, [
-        'In short: register on the national portal with your electricity connection details, apply for rooftop solar, get feasibility approval from your DISCOM, install the system through an eligible vendor, apply for net metering, and submit your bank details once the system is commissioned. Ecozynth helps customers with the paperwork at every step.',
+        'In short: register on the national portal with your electricity connection details, apply for rooftop solar, get feasibility approval from your DISCOM (BESCOM in Bengaluru), install the system through an eligible vendor, apply for net metering, and submit your bank details once the system is commissioned. Ecozynth helps customers with the paperwork at every step.',
       ]),
       section('On-grid vs hybrid', 3, [
         'An on-grid system works with the electricity grid and is the most affordable option. It switches off during a power cut for safety, so it does not give backup.',
@@ -91,6 +95,7 @@ export const blogPosts: BlogPost[] = [
       ]),
     ],
     relatedProductSlugs: ['home-on-grid-3kw-kit', 'hybrid-3kw-battery-kit'],
+    tags: ['Rooftop solar', 'Cost', 'Subsidy', 'Savings'],
   },
   {
     slug: 'shower-filter-buying-guide',
@@ -121,6 +126,7 @@ export const blogPosts: BlogPost[] = [
       ]),
     ],
     relatedProductSlugs: ['shower-pure-15', 'shower-pure-max', 'ez-soft-compact-softener'],
+    tags: ['Shower filter', 'Hard water', 'Skin & hair', 'Buying guide'],
   },
   {
     slug: 'net-metering-explained',
@@ -138,9 +144,9 @@ export const blogPosts: BlogPost[] = [
       section('Net metering vs gross metering', 3, [
         'In net metering, your solar power first runs your home and only the surplus is exported. In gross metering, all the solar power is exported and you are paid a fixed rate, while you buy your own power at the normal tariff. Most homes use net metering.',
       ]),
-      section('Applying with your DISCOM', 2, [
-        'Net metering is approved by your electricity distribution company (DISCOM). You or your installer submit an application with your connection details and system size. The DISCOM checks feasibility, and after installation it inspects the system and fits the net meter.',
-        'For homes applying under PM Surya Ghar, the net metering request is part of the same online process. Ecozynth handles the paperwork and follows up with the DISCOM on your behalf.',
+      section('Applying with BESCOM', 2, [
+        'Net metering is approved by your electricity distribution company (DISCOM), which is BESCOM in Bengaluru and much of Karnataka. You or your installer submit an application with your connection details and system size. The DISCOM checks feasibility, and after installation it inspects the system and fits the net meter.',
+        'For homes applying under PM Surya Ghar, the net metering request is part of the same online process. Ecozynth handles the paperwork and follows up with BESCOM on your behalf.',
       ]),
       section('Common questions', 3, [
         'Will my solar work during a power cut? An on-grid system switches off when the grid fails, for the safety of line workers. If you need backup, choose a hybrid system with a battery.',
@@ -149,6 +155,7 @@ export const blogPosts: BlogPost[] = [
       ]),
     ],
     relatedProductSlugs: ['home-on-grid-5kw-kit', 'on-grid-inverter-5kw'],
+    tags: ['Net metering', 'On-grid', 'Rooftop solar', 'Savings'],
   },
   {
     slug: 'save-on-electricity-bills',
@@ -179,6 +186,7 @@ export const blogPosts: BlogPost[] = [
       ]),
     ],
     relatedProductSlugs: ['home-on-grid-3kw-kit', 'mono-perc-panel-540wp'],
+    tags: ['Electricity bill', 'Savings', 'Energy tips', 'Solar'],
   },
   {
     slug: 'protect-appliances-from-scaling',
@@ -202,8 +210,26 @@ export const blogPosts: BlogPost[] = [
       ]),
     ],
     relatedProductSlugs: ['wash-guard-washing-machine-filter', 'geyser-guard'],
+    tags: ['Scaling', 'Geyser', 'Washing machine', 'Hard water'],
   },
 ]
 
+/**
+ * Searches used to show real shop products under each article ("Products in this article").
+ * The first match for each search is shown. Works with admin products and the preview products.
+ */
+export const blogProductSearch: Record<string, string[]> = {
+  'signs-your-home-has-hard-water': ['softener', 'conditioner', 'shower filter'],
+  'how-much-does-rooftop-solar-cost': ['3kw on grid', '5kw on grid', '5kw hybrid'],
+  'shower-filter-buying-guide': ['shower filter', 'shower head', 'refill cartridge'],
+  'net-metering-explained': ['3kw on grid', '5kw on grid', 'acdb'],
+  'save-on-electricity-bills': ['3kw on grid', '5kw hybrid', '5kw on grid'],
+  'protect-appliances-from-scaling': ['conditioner', 'softener', 'tap filter'],
+}
+
 export const getBlogPost = (slug: string): BlogPost | undefined =>
   blogPosts.find((post) => post.slug === slug)
+
+/** Which division an article belongs to, from its category. */
+export const blogDivision = (post: Pick<BlogPost, 'category'>): 'solar' | 'aqua' =>
+  /solar|saving/i.test(post.category) ? 'solar' : 'aqua'

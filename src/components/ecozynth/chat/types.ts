@@ -5,13 +5,31 @@
 export type ChatOption = { id: string; label: string; keywords?: string[] }
 
 export type ChatInput =
-  | { type: 'options'; options: ChatOption[]; multi?: boolean; allow_text?: boolean; placeholder?: string }
-  | { type: 'text'; placeholder?: string; min_length?: number; max_length?: number; skip_label?: string }
+  | {
+      type: 'options'
+      options: ChatOption[]
+      multi?: boolean
+      allow_text?: boolean
+      placeholder?: string
+    }
+  | {
+      type: 'text'
+      placeholder?: string
+      min_length?: number
+      max_length?: number
+      skip_label?: string
+    }
   | { type: 'phone' }
   | { type: 'email'; optional?: boolean }
   | { type: 'pincode' }
   | { type: 'number'; min: number; max: number; prefix?: string; placeholder?: string }
-  | { type: 'date'; min: string; max: string; disabled_weekdays: number[]; suggestions: ChatOption[] }
+  | {
+      type: 'date'
+      min: string
+      max: string
+      disabled_weekdays: number[]
+      suggestions: ChatOption[]
+    }
   | { type: 'slot'; options: ChatOption[] }
   | { type: 'consent'; text: string; policy_url: string }
   | { type: 'none' }
@@ -49,7 +67,13 @@ export type BotMessage =
   | { type: 'product_cards'; products: ChatProduct[] }
   | { type: 'summary'; title: string; rows: { label: string; value: string }[] }
   | { type: 'handoff'; open: boolean; text: string; whatsapp_url: string; call_url: string }
-  | { type: 'success'; reference: string; title: string; next_steps: string[]; whatsapp_url: string }
+  | {
+      type: 'success'
+      reference: string
+      title: string
+      next_steps: string[]
+      whatsapp_url: string
+    }
 
 export type ChatProgress = { step: number; total: number } | null
 

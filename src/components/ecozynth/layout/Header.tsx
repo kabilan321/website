@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, Menu, Search, ShoppingCart, User, X } from 'lucide-react'
+import { ChevronDown, ClipboardCheck, Menu, Search, ShoppingCart, User, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -9,6 +9,9 @@ import { headerNav, type NavItem } from '@/demo/routes'
 import { useAuth } from '@/demo/state/auth'
 import { useCartTotals } from '@/demo/state/cart'
 
+import { openAuth } from '../auth/events'
+import { openCart } from '../cart/events'
+import { openLeadForm } from '../leads/events'
 import { Logo } from '../Logo'
 import { cn } from '../ui/cn'
 import { Container } from '../ui/layout'
@@ -34,7 +37,7 @@ const isActive = (pathname: string, item: NavItem) =>
 /* Desktop navigation with dropdowns                                   */
 /* ------------------------------------------------------------------ */
 
-const DesktopNav = () => {
+const DesktopNav = ({ overlay }: { overlay: boolean }) => {
   const pathname = usePathname()
   const [openMenu, setOpenMenu] = usePathScopedState<string>()
   const navRef = useRef<HTMLElement>(null)
@@ -58,17 +61,28 @@ const DesktopNav = () => {
 
   return (
     <nav aria-label="Main" className="hidden lg:block" ref={navRef}>
-      <ul className="flex items-center gap-0.5 xl:gap-1">
+      <ul className="flex items-center gap-1 xl:gap-3">
         {headerNav.map((item) => {
           const active = isActive(pathname, item)
           const linkClass = cn(
-            'inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-ui)] px-2 text-sm font-medium whitespace-nowrap hover:bg-surface-hover xl:px-3',
-            active ? 'text-brand-green-dark' : 'text-ink',
+            'inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-ui)] px-2.5 text-[0.95rem] leading-none font-medium whitespace-nowrap transition-colors xl:px-3',
+            overlay ? 'hover:bg-surface/15' : 'hover:bg-surface-hover',
+            active
+              ? overlay
+                ? 'text-brand-green'
+                : 'text-brand-green-dark'
+              : overlay
+                ? 'text-surface'
+                : 'text-ink',
           )
           if (!item.children) {
             return (
               <li key={item.label}>
-                <Link aria-current={active ? 'page' : undefined} className={linkClass} href={item.href}>
+                <Link
+                  aria-current={active ? 'page' : undefined}
+                  className={linkClass}
+                  href={item.href}
+                >
                   {item.label}
                 </Link>
               </li>
@@ -86,7 +100,10 @@ const DesktopNav = () => {
                 type="button"
               >
                 {item.label}
-                <ChevronDown aria-hidden className={cn('size-4 transition-transform', open && 'rotate-180')} />
+                <ChevronDown
+                  aria-hidden
+                  className={cn('size-4 transition-transform', open && 'rotate-180')}
+                />
               </button>
               {open ? (
                 <ul
@@ -118,14 +135,17 @@ const DesktopNav = () => {
 /* Mobile menu trigger (full-screen menu lives in MobileMenu.tsx)      */
 /* ------------------------------------------------------------------ */
 
-const MobileNav = () => {
+const MobileNav = ({ overlay }: { overlay: boolean }) => {
   const [open, setOpen] = usePathScopedState<'open'>()
   return (
     <>
       <button
         aria-expanded={open === 'open'}
         aria-label="Open menu"
-        className="-ml-2 inline-flex size-11 items-center justify-center rounded-[var(--radius-ui)] hover:bg-surface-hover lg:hidden"
+        className={cn(
+          '-ml-2 inline-flex size-11 items-center justify-center rounded-[var(--radius-ui)] lg:hidden',
+          overlay ? 'text-surface hover:bg-surface/15' : 'hover:bg-surface-hover',
+        )}
         onClick={() => setOpen('open')}
         type="button"
       >
@@ -140,56 +160,111 @@ const MobileNav = () => {
 /* Header                                                              */
 /* ------------------------------------------------------------------ */
 
-const iconButton =
-  'relative inline-flex size-11 items-center justify-center rounded-[var(--radius-ui)] text-ink hover:bg-surface-hover'
+const iconButtonBase =
+  'relative inline-flex size-11 items-center justify-center rounded-[var(--radius-ui)] transition-colors'
+
+/** True once the page has scrolled past the top few pixels. */
+const useScrolled = (offset = 24) => {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > offset)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [offset])
+  return scrolled
+}
 
 export const Header = () => {
   const user = useAuth()
   const { itemCount } = useCartTotals()
   const [searchOpen, setSearchOpen] = usePathScopedState<'open'>()
+  const pathname = usePathname()
+  const scrolled = useScrolled()
+  // On the home page the header sits see-through on top of the hero photo
+  // until the visitor scrolls (or opens search).
+  const overlay = pathname === '/' && !scrolled && !searchOpen
+  const iconButton = cn(
+    iconButtonBase,
+    overlay ? 'text-surface hover:bg-surface/15' : 'text-ink hover:bg-surface-hover',
+  )
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+    <header
+      className={cn(
+        'sticky top-0 z-40 border-b transition-colors duration-300',
+        overlay ? 'border-surface/15 bg-transparent' : 'border-line bg-surface',
+      )}
+    >
       <Container className="flex h-14 items-center gap-1 sm:gap-2 lg:h-16">
-        <MobileNav />
+        <MobileNav overlay={overlay} />
         {/* Mobile/tablet: logo centred in the space between the menu button and the icons */}
         <div className="flex min-w-0 flex-1 justify-center lg:hidden">
-          <Logo priority size="sm" />
+          <Logo light={overlay} priority size="sm" />
         </div>
-        <Logo className="mr-2 hidden lg:inline-flex" priority size="md" />
-        <DesktopNav />
+        <Logo className="mr-4 hidden lg:inline-flex xl:mr-10" light={overlay} priority size="md" />
+        <DesktopNav overlay={overlay} />
 
         <div className="flex items-center gap-0 sm:gap-1 lg:ml-auto">
-          <SearchBox className="hidden w-44 lg:block xl:w-64 2xl:w-72" />
+          <SearchBox
+            className="hidden xl:block xl:w-60 2xl:w-72"
+            tone={overlay ? 'glass' : 'default'}
+          />
           <button
             aria-expanded={searchOpen === 'open'}
             aria-label={searchOpen ? 'Close search' : 'Open search'}
-            className={cn(iconButton, 'lg:hidden')}
+            className={cn(iconButton, 'xl:hidden')}
             onClick={() => setSearchOpen(searchOpen ? null : 'open')}
             type="button"
           >
-            {searchOpen ? <X aria-hidden className="size-5" /> : <Search aria-hidden className="size-5" />}
+            {searchOpen ? (
+              <X aria-hidden className="size-5" />
+            ) : (
+              <Search aria-hidden className="size-5" />
+            )}
           </button>
-          <Link
-            aria-label={user ? `My account (${user.name})` : 'Log in'}
+          {user ? (
+            <Link aria-label={`My account (${user.name})`} className={iconButton} href="/account">
+              <User aria-hidden className="size-5" />
+            </Link>
+          ) : (
+            <button
+              aria-haspopup="dialog"
+              aria-label="Log in or register"
+              className={iconButton}
+              onClick={() => openAuth('login')}
+              type="button"
+            >
+              <User aria-hidden className="size-5" />
+            </button>
+          )}
+          <button
+            aria-haspopup="dialog"
+            aria-label={`Open cart, ${itemCount} items`}
             className={iconButton}
-            href={user ? '/account' : '/login'}
+            onClick={openCart}
+            type="button"
           >
-            <User aria-hidden className="size-5" />
-          </Link>
-          <Link aria-label={`Cart, ${itemCount} items`} className={iconButton} href="/cart">
             <ShoppingCart aria-hidden className="size-5" />
             {itemCount > 0 ? (
               <span className="absolute top-1 right-1 inline-flex min-w-5 items-center justify-center rounded-full bg-brand-green-dark px-1 text-xs leading-5 font-semibold text-surface">
                 {itemCount > 99 ? '99+' : itemCount}
               </span>
             ) : null}
-          </Link>
+          </button>
+          <button
+            className="ml-2 hidden min-h-11 items-center gap-2 rounded-[var(--radius-ui)] bg-brand-green-dark px-4 text-sm font-semibold whitespace-nowrap text-surface transition-colors hover:bg-brand-green lg:inline-flex"
+            onClick={() => openLeadForm({ kind: 'survey' })}
+            type="button"
+          >
+            <ClipboardCheck aria-hidden className="size-4" />
+            Free site survey
+          </button>
         </div>
       </Container>
 
       {searchOpen ? (
-        <div className="border-t border-line lg:hidden">
+        <div className="border-t border-line xl:hidden">
           <Container className="py-2">
             <SearchBox autoFocus onNavigate={() => setSearchOpen(null)} />
           </Container>

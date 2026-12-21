@@ -1,10 +1,13 @@
+import { CheckCircle2 } from 'lucide-react'
 import type { Metadata } from 'next'
 
-import { CheckList, PageShell } from '@/components/ecozynth/blocks'
+import { PageShell } from '@/components/ecozynth/blocks'
+import { InstallationClips } from '@/components/ecozynth/InstallationClips'
 import { ShopListing } from '@/components/ecozynth/ShopListing'
 import { ButtonLink } from '@/components/ecozynth/ui/Button'
 import { Card } from '@/components/ecozynth/ui/layout'
-import { SOLAR } from '@/demo/config'
+import { EMI_NOTE, SOLAR } from '@/demo/config'
+import { installationClips } from '@/demo/data/installation-clips'
 import { formatINR } from '@/demo/format'
 import { getShopData } from '@/lib/catalog'
 
@@ -15,51 +18,64 @@ export default async function SolarShopPage({
 }: {
   searchParams: Promise<{ category?: string; sort?: string }>
 }) {
-  const [{ category, sort }, { products, categories }] = await Promise.all([searchParams, getShopData('solar')])
+  const [{ category, sort }, { products, categories }] = await Promise.all([
+    searchParams,
+    getShopData('solar'),
+  ])
   return (
     <PageShell
-      crumbs={[{ label: 'Solar' }]}
+      plain
       description="Rooftop solar for homes and businesses: on-grid and hybrid kits, inverters, panels and mounting, with a free site survey, professional installation and subsidy help for homes."
       title="Solar products"
     >
-      <Card className="mb-6 grid gap-4 p-4 sm:p-6 md:grid-cols-[1fr_auto] md:items-center">
+      <Card className="mb-6 grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10">
         <div>
-          <h2 className="text-xl font-semibold sm:text-2xl">Cut your electricity bill with rooftop solar</h2>
-          <p className="mt-1 text-muted">
-            Electricity tariffs keep rising. With Ecozynth solar, your bills stay down for the 25-year life of the panels, and
-            homes can claim a subsidy of up to {formatINR(SOLAR.SUBSIDY.cap)} under PM Surya Ghar: Muft Bijli Yojana.
+          <h2 className="text-xl font-semibold sm:text-2xl">
+            Cut your electricity bill with rooftop solar
+          </h2>
+          <p className="mt-1 max-w-3xl text-muted">
+            Homes can claim up to {formatINR(SOLAR.SUBSIDY.cap)} back under PM Surya Ghar: Muft
+            Bijli Yojana. Not sure what size you need? Estimate it from your bill, or book a free
+            site survey for an exact quote.
           </p>
-          <div className="mt-4">
-            <CheckList
-              items={[
-                'Reduce your electricity bill by up to 90%',
-                `Subsidy of up to ${formatINR(SOLAR.SUBSIDY.cap)} for homes`,
-                'Export surplus electricity to the grid',
-                'Quick and hassle-free installation',
-                'Best-in-class after-sales support',
-                'Easy instalments: zero-cost EMI, or 20% upfront + EMI*',
-                'In-house certified installation teams and durable HDGI/aluminium structures',
-              ]}
-            />
-          </div>
-          <p className="mt-3 text-xs text-muted">*Terms and conditions apply.</p>
+          <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+            {[
+              'Bills can drop by up to 90% with net metering',
+              'Extra power you make is credited to your bill',
+              'Designed and installed by our own team',
+              EMI_NOTE,
+            ].map((item) => (
+              <li className="flex gap-2" key={item}>
+                <CheckCircle2
+                  aria-hidden
+                  className="mt-0.5 size-4 shrink-0 text-brand-green-dark"
+                />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
-        <ButtonLink href="/solar-subsidy" variant="outline">
-          How the subsidy works
-        </ButtonLink>
-      </Card>
-      <Card className="mb-6 flex flex-col gap-3 bg-solar-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-medium">Not sure what size you need? Estimate it from your electricity bill, or book a free site survey for an exact quote.</p>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/solar-calculator" size="sm">
-            Solar calculator
+        <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+          <ButtonLink href="/#savings-calculator">Check your savings</ButtonLink>
+          <ButtonLink href="/solar-quote" variant="outline">
+            Book a free site survey
           </ButtonLink>
-          <ButtonLink href="/solar-quote" size="sm" variant="outline">
-            Get a quote
+          <ButtonLink href="/solar-subsidy" variant="ghost">
+            How the subsidy works
           </ButtonLink>
         </div>
       </Card>
-      <ShopListing categories={categories} category={category} division="solar" products={products} sort={sort} />
+      <ShopListing
+        categories={categories}
+        category={category}
+        division="solar"
+        products={products}
+        sort={sort}
+      />
+      <InstallationClips
+        clips={installationClips}
+        intro="Real rooftop systems installed by the Ecozynth team. Tap a clip to play."
+      />
     </PageShell>
   )
 }

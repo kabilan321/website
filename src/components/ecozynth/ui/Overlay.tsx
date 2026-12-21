@@ -34,8 +34,15 @@ const OverlayShell = ({
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
       <Dialog.Content className={cn(panelBase, panelClassName)}>
-        <div className={cn('flex items-center justify-between gap-3 border-b border-line px-4 py-2', hideTitle && 'border-b-0')}>
-          <Dialog.Title className={cn('font-heading text-lg font-semibold', hideTitle && 'sr-only')}>
+        <div
+          className={cn(
+            'flex items-center justify-between gap-3 border-b border-line px-4 py-2',
+            hideTitle && 'border-b-0',
+          )}
+        >
+          <Dialog.Title
+            className={cn('font-heading text-lg font-semibold', hideTitle && 'sr-only')}
+          >
             {title}
           </Dialog.Title>
           <Dialog.Close
@@ -46,11 +53,15 @@ const OverlayShell = ({
           </Dialog.Close>
         </div>
         {description ? (
-          <Dialog.Description className="px-4 pt-3 text-sm text-muted">{description}</Dialog.Description>
+          <Dialog.Description className="px-4 pt-3 text-sm text-muted">
+            {description}
+          </Dialog.Description>
         ) : (
           <Dialog.Description className="sr-only">{title}</Dialog.Description>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+          {children}
+        </div>
         {footer ? <div className="border-t border-line px-4 py-3">{footer}</div> : null}
       </Dialog.Content>
     </Dialog.Portal>

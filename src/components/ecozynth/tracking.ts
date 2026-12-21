@@ -34,7 +34,10 @@ const read = (): FirstTouch | null => {
 export function captureFirstTouch(): void {
   if (typeof window === 'undefined' || read()) return
   const params = new URLSearchParams(window.location.search)
-  const referrer = document.referrer && !document.referrer.startsWith(window.location.origin) ? document.referrer : null
+  const referrer =
+    document.referrer && !document.referrer.startsWith(window.location.origin)
+      ? document.referrer
+      : null
   const touch: FirstTouch = {
     landing_page: cut(window.location.pathname + window.location.search),
     referrer: cut(referrer),
@@ -53,7 +56,15 @@ export function captureFirstTouch(): void {
 
 /** First-touch values plus the current page. */
 export function getTracking(): Tracking {
-  const empty: FirstTouch = { landing_page: null, referrer: null, ...Object.fromEntries(UTM.map((k) => [k, null])) } as FirstTouch
+  const empty: FirstTouch = {
+    landing_page: null,
+    referrer: null,
+    ...Object.fromEntries(UTM.map((k) => [k, null])),
+  } as FirstTouch
   const touch = typeof window === 'undefined' ? null : read()
-  return { ...empty, ...(touch ?? {}), source_page: typeof window === 'undefined' ? null : cut(window.location.pathname) }
+  return {
+    ...empty,
+    ...(touch ?? {}),
+    source_page: typeof window === 'undefined' ? null : cut(window.location.pathname),
+  }
 }

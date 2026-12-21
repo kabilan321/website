@@ -2,17 +2,23 @@ import type { Metadata } from 'next'
 
 import { BlockTitle, Note, PageShell } from '@/components/ecozynth/blocks'
 import { OrderSummary } from '@/components/ecozynth/CartView'
+import {
+  CHECKOUT_FORM_WRAPPER_ID,
+  PlaceOrderButton,
+} from '@/components/ecozynth/checkout/PlaceOrderButton'
 import { DummyForm } from '@/components/ecozynth/forms/DummyForm'
 
 export const metadata: Metadata = { title: 'Checkout' }
 
 export default function CheckoutPage() {
   return (
-    <PageShell crumbs={[{ label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} title="Checkout">
-      <Note>Demo checkout: no payment is taken. Secure payment via Razorpay (connected in final site).</Note>
+    <PageShell plain title="Checkout">
+      <Note>
+        Demo checkout: no payment is taken. Secure payment via Razorpay (connected in final site).
+      </Note>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0">
-          <BlockTitle>1. Contact &amp; address</BlockTitle>
+        <div className="min-w-0" id={CHECKOUT_FORM_WRAPPER_ID}>
+          <BlockTitle>Your details</BlockTitle>
           <DummyForm
             action="checkout"
             collection="orders"
@@ -26,15 +32,28 @@ export default function CheckoutPage() {
               { name: 'city', label: 'City', type: 'text', required: true },
               { name: 'state', label: 'State', type: 'state', required: true },
               { name: 'gstin', label: 'GSTIN (for business invoice)', type: 'gstin' },
-              { name: 'delivery', label: '2. Delivery method', type: 'radio', required: true, options: ['Standard (3–5 days)', 'Express (1–2 days, +₹149)'] },
-              { name: 'payment', label: '3. Payment method', type: 'radio', required: true, options: ['UPI', 'Card', 'Net Banking', 'Cash on Delivery'] },
+              {
+                name: 'delivery',
+                label: 'Delivery method',
+                type: 'radio',
+                required: true,
+                options: ['Standard (3–5 days)', 'Express (1–2 days, +₹149)'],
+              },
+              {
+                name: 'payment',
+                label: 'Payment method',
+                type: 'radio',
+                required: true,
+                options: ['UPI', 'Card', 'Net Banking', 'Cash on Delivery'],
+              },
             ]}
             submitLabel="Place order"
             successHref="/order-confirmation"
           />
         </div>
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <OrderSummary />
+        {/* Phones and tablets: summary first, then the form with its one "Place order" button */}
+        <div className="order-first lg:sticky lg:top-24 lg:order-none lg:self-start">
+          <OrderSummary footer={<PlaceOrderButton />} showItems />
         </div>
       </div>
     </PageShell>

@@ -38,10 +38,6 @@ export const DISPATCH_BUSINESS_DAYS = { min: 1, max: 2 }
 export const SOLAR_CANCELLATION_FEE_PERCENT = 10
 
 // PLACEHOLDER: confirm with Ecozynth
-/** Ecozynth warranty on water softeners, filter housings and testers. */
-export const AQUA_WARRANTY_MONTHS = 12
-
-// PLACEHOLDER: confirm with Ecozynth
 /** Ecozynth workmanship warranty on solar installation (wiring, mounting structure, fitting). */
 export const SOLAR_WORKMANSHIP_WARRANTY_YEARS = 5
 
@@ -119,7 +115,7 @@ export const policies: Record<PolicySlug, PolicyContent> = {
       {
         title: 'How we use your details from forms, chat and WhatsApp',
         paragraphs: [
-          '[Draft: for legal review] When you fill in a form, chat with our website assistant or message us on WhatsApp, we save your name, mobile number and the answers you give (for example your electricity bill, roof type, water problem or preferred visit date). We use them only to answer your request: to call or WhatsApp you, prepare an estimate or quote, and book a survey, water test or service visit.',
+          'When you fill in a form, chat with our website assistant or message us on WhatsApp, we save your name, mobile number and the answers you give (for example your electricity bill, roof type, water problem or preferred visit date). We use them only to answer your request: to call or WhatsApp you, prepare an estimate or quote, and book a survey, water test or service visit.',
           'We ask for your consent before saving these details. We do not store your full IP address: we keep only a scrambled (hashed) version to block spam. Our team can see your request in our admin system. You can ask us to correct or delete your details at any time by calling or writing to us.',
         ],
       },
@@ -217,7 +213,10 @@ export const policies: Record<PolicySlug, PolicyContent> = {
       },
       {
         title: 'Contact us',
-        paragraphs: [`For questions about these terms: ${contactLine}`, `Address: ${CONTACT.address}.`],
+        paragraphs: [
+          `For questions about these terms: ${contactLine}`,
+          `Address: ${CONTACT.address}.`,
+        ],
       },
     ],
   },
@@ -322,14 +321,14 @@ export const policies: Record<PolicySlug, PolicyContent> = {
       {
         title: 'Registering your warranty',
         paragraphs: [
-          `Register your product within ${WARRANTY_REGISTRATION_DAYS} days of delivery or installation, on our Warranty Registration page or by contacting us. You will need your order number or invoice and the product serial number, where there is one.`,
+          `Products bought directly from Ecozynth are registered automatically from your order. If you bought from a dealer, send us your invoice and the product serial number (where there is one) within ${WARRANTY_REGISTRATION_DAYS} days of delivery or installation, on WhatsApp or through our Contact page.`,
           'Keep your invoice safe. The warranty period starts from the date of delivery (Aqua) or the date of installation (Solar), as shown on your invoice or installation report.',
         ],
       },
       {
         title: 'Aqua products',
         paragraphs: [
-          `Water softeners, filter housings and water testers carry a ${AQUA_WARRANTY_MONTHS}-month Ecozynth warranty against manufacturing defects, unless a different period is stated on the product page.`,
+          'Water softeners, filters and water testers are covered as per manufacturer warranty. Details are on the product page.',
           'Replacement cartridges, filter media, resin and salt are consumables. They are covered only for defects present at delivery, not for normal wear or reduced performance over time.',
         ],
       },

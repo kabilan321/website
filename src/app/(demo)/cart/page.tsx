@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Cart' }
 
 export default function CartPage() {
   return (
-    <PageShell crumbs={[{ label: 'Cart' }]} title="Your cart">
+    <PageShell plain title="Your cart">
       <CartView />
     </PageShell>
   )

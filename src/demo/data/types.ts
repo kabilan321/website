@@ -134,6 +134,8 @@ export type BlogPost = {
   readTime: string
   excerpt: string
   featured?: boolean
+  /** Short topic tags shown at the end of the article. */
+  tags?: string[]
   sections: BlogSection[]
   relatedProductSlugs: string[]
 }
@@ -147,17 +149,10 @@ export type InstallationVideo = {
   description: string
 }
 
-export type FaqCategory = 'Orders & Shipping' | 'Aqua Products' | 'Solar' | 'Warranty & Service' | 'Payments'
+export type FaqCategory =
+  'Orders & Shipping' | 'Aqua Products' | 'Solar' | 'Warranty & Service' | 'Payments'
 
 export type Faq = { id: string; category: FaqCategory; question: string; answer: string }
-
-export type Certificate = {
-  id: string
-  name: string
-  issuer: string
-  year: number
-  type: 'Quality' | 'Product' | 'Solar' | 'Environment'
-}
 
 export type OrderStatus = 'Processing' | 'Shipped' | 'Delivered'
 
@@ -206,8 +201,15 @@ export type Order = {
 export type Testimonial = {
   id: string
   name: string
-  city: string
+  /** Area, only for real customers. Left out for sample reviews with stock photos. */
+  city?: string
   division: Division
   rating: number
   quote: string
+  /** What they bought, e.g. "5 kW rooftop solar". */
+  product: string
+  /** Photo in /public, shown in a circle. */
+  photo?: string
+  /** CSS object-position that centres the face in the circle. */
+  photoPosition?: string
 }

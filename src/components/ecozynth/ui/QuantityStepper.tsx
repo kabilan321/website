@@ -22,7 +22,10 @@ export const QuantityStepper = ({
 }) => (
   <div
     aria-label={label}
-    className={cn('inline-flex items-center rounded-[var(--radius-ui)] border border-line', className)}
+    className={cn(
+      'inline-flex items-center rounded-[var(--radius-ui)] border border-line',
+      className,
+    )}
     role="group"
   >
     <button

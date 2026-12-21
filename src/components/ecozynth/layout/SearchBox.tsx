@@ -1,30 +1,34 @@
 'use client'
 
-import { Search } from 'lucide-react'
+import { Loader2, Search } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useId, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 
-import { getCategory } from '@/demo/data/categories'
 import { formatINR } from '@/demo/format'
-import { searchProducts } from '@/demo/search'
+import { type ProductSuggestion, suggestProducts } from '@/lib/search-actions'
 
 import { inputClasses } from '../forms/Fields'
 import { cn } from '../ui/cn'
 
-const MAX_SUGGESTIONS = 5
+/** Wait this long after the last key press before looking up suggestions. */
+const DEBOUNCE_MS = 180
 
 /**
- * Search input with up to 5 instant product suggestions (ARIA combobox).
- * Submitting goes to /search?q=…
+ * Product search with up to 5 instant suggestions from the shop catalogue (ARIA combobox).
+ * Submitting goes to /search?q=…, which lists every matching product.
  */
 export const SearchBox = ({
   className,
   autoFocus,
   onNavigate,
   initialQuery = '',
+  tone = 'default',
 }: {
   className?: string
+  /** "glass": see-through style for the header on top of the home page photo. */
+  tone?: 'default' | 'glass'
   autoFocus?: boolean
   /** Called after navigating (e.g. to close the mobile search bar). */
   onNavigate?: () => void
@@ -36,8 +40,35 @@ export const SearchBox = ({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
 
-  const suggestions = searchProducts(query).slice(0, MAX_SUGGESTIONS)
-  const showList = open && query.trim().length > 0
+  /** The latest answer and the query it belongs to. */
+  const [found, setFound] = useState<{ q: string; results: ProductSuggestion[]; total: number }>({
+    q: '',
+    results: [],
+    total: 0,
+  })
+  const latest = useRef(0)
+  const trimmed = query.trim()
+  const showList = open && trimmed.length > 0
+  const current = found.q === trimmed
+  const suggestions = current ? found.results : []
+  const total = current ? found.total : 0
+  const loading = trimmed.length > 0 && !current
+
+  // Look up suggestions shortly after typing stops; ignore answers to older queries.
+  useEffect(() => {
+    if (!trimmed) return
+    const ticket = ++latest.current
+    const timer = window.setTimeout(() => {
+      suggestProducts(trimmed)
+        .then((res) => {
+          if (ticket === latest.current) setFound({ q: trimmed, ...res })
+        })
+        .catch(() => {
+          if (ticket === latest.current) setFound({ q: trimmed, results: [], total: 0 })
+        })
+    }, DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [trimmed])
 
   const go = (href: string) => {
     setOpen(false)
@@ -52,7 +83,8 @@ export const SearchBox = ({
       go(`/product/${suggestions[active].slug}`)
       return
     }
-    go(`/search?q=${encodeURIComponent(query.trim())}`)
+    if (!trimmed) return
+    go(`/search?q=${encodeURIComponent(trimmed)}`)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -74,7 +106,13 @@ export const SearchBox = ({
       <label className="sr-only" htmlFor={`${listId}-input`}>
         Search products
       </label>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+      <Search
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2',
+          tone === 'glass' ? 'text-surface/80' : 'text-muted',
+        )}
+      />
       <input
         aria-activedescendant={active >= 0 ? `${listId}-opt-${active}` : undefined}
         aria-autocomplete="list"
@@ -82,7 +120,12 @@ export const SearchBox = ({
         aria-expanded={showList}
         autoComplete="off"
         autoFocus={autoFocus}
-        className={cn(inputClasses, 'pl-9')}
+        className={cn(
+          inputClasses,
+          'pl-9 transition-colors',
+          tone === 'glass' &&
+            'border-surface/30 bg-surface/10 text-surface backdrop-blur-sm placeholder:text-surface/75 focus:border-surface focus:ring-surface/30',
+        )}
         enterKeyHint="search"
         id={`${listId}-input`}
         onBlur={() => setOpen(false)}
@@ -100,18 +143,32 @@ export const SearchBox = ({
       />
       {showList ? (
         <ul
-          className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface shadow-sm"
+          className="absolute top-full right-0 z-50 mt-1 w-full min-w-full overflow-hidden rounded-xl border border-line bg-surface shadow-lg sm:w-[24rem]"
           id={listId}
           role="listbox"
         >
           {suggestions.length === 0 ? (
-            <li className="px-3 py-3 text-sm text-muted">No matching products. Press Enter to search all.</li>
+            <li className="flex items-center gap-2 px-3 py-3 text-sm text-muted">
+              {loading ? (
+                <>
+                  <Loader2 aria-hidden className="size-4 animate-spin" />
+                  Searching…
+                </>
+              ) : (
+                'No matching products. Try another word, like “softener” or “solar kit”.'
+              )}
+            </li>
           ) : (
             suggestions.map((product, index) => (
-              <li aria-selected={index === active} id={`${listId}-opt-${index}`} key={product.id} role="option">
+              <li
+                aria-selected={index === active}
+                id={`${listId}-opt-${index}`}
+                key={product.slug}
+                role="option"
+              >
                 <Link
                   className={cn(
-                    'flex min-h-11 items-center justify-between gap-3 px-3 py-2 text-sm hover:bg-surface-hover',
+                    'flex min-h-14 items-center gap-3 px-3 py-2 text-sm hover:bg-surface-hover',
                     index === active && 'bg-surface-hover',
                   )}
                   href={`/product/${product.slug}`}
@@ -119,11 +176,36 @@ export const SearchBox = ({
                   // Keep focus in the input so onBlur doesn't close the list before the click.
                   onMouseDown={(event) => event.preventDefault()}
                 >
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium text-ink">{product.name}</span>
-                    <span className="block truncate text-xs text-muted">{getCategory(product.category)?.name}</span>
+                  <span className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
+                    {product.image ? (
+                      <Image
+                        alt=""
+                        className="object-contain"
+                        fill
+                        sizes="40px"
+                        src={product.image}
+                      />
+                    ) : (
+                      <Search
+                        aria-hidden
+                        className="absolute top-1/2 left-1/2 size-4 -translate-1/2 text-muted"
+                      />
+                    )}
                   </span>
-                  <span className="shrink-0 font-medium">{formatINR(product.price)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium text-ink">{product.name}</span>
+                    <span
+                      className={cn(
+                        'block truncate text-xs font-medium',
+                        product.division === 'aqua' ? 'text-aqua-ink' : 'text-solar-ink',
+                      )}
+                    >
+                      {product.category}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-semibold text-ink">
+                    {product.priceOnRequest ? 'On request' : formatINR(product.price)}
+                  </span>
                 </Link>
               </li>
             ))
@@ -135,7 +217,11 @@ export const SearchBox = ({
               type="submit"
             >
               <Search aria-hidden className="size-4" />
-              See all results for “{query.trim()}”
+              {total === 1
+                ? `See 1 product for “${trimmed}”`
+                : total > 1
+                  ? `See all ${total} products for “${trimmed}”`
+                  : `Search for “${trimmed}”`}
             </button>
           </li>
         </ul>

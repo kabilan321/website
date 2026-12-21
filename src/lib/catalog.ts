@@ -3,6 +3,8 @@
  * Uses Medusa when it is configured and reachable, otherwise the demo data.
  */
 import { getCategoriesByDivision, getCategory } from '@/demo/data/categories'
+import { SHOW_PREVIEW_PRODUCTS } from '@/demo/config'
+import { getPreviewProduct, getPreviewProducts } from '@/demo/data/preview-products'
 import { getProduct, getProductsByDivision } from '@/demo/data/products'
 import type { Category, Division, Product } from '@/demo/data/types'
 
@@ -16,7 +18,7 @@ import {
 export type ShopData = {
   products: Product[]
   categories: Category[]
-  source: 'medusa' | 'demo'
+  source: 'medusa' | 'demo' | 'preview'
 }
 
 /** Stock is not tracked in Medusa → always available. */
@@ -32,7 +34,11 @@ export const toCategory = (category: MedusaCategory, division: Division): Catego
 })
 
 export const toProduct = (product: DivisionProduct, featuredRank: number): Product => {
-  const images = product.images.length ? product.images : product.thumbnail ? [product.thumbnail] : []
+  const images = product.images.length
+    ? product.images
+    : product.thumbnail
+      ? [product.thumbnail]
+      : []
   const base = {
     id: product.id,
     slug: product.handle,
@@ -59,7 +65,11 @@ export const toProduct = (product: DivisionProduct, featuredRank: number): Produ
     source: 'medusa' as const,
   }
   return product.division === 'aqua'
-    ? { ...base, division: 'aqua', specs: { stages: '', filterLife: '', connectionSize: '', warranty: '' } }
+    ? {
+        ...base,
+        division: 'aqua',
+        specs: { stages: '', filterLife: '', connectionSize: '', warranty: '' },
+      }
     : {
         ...base,
         division: 'solar',
@@ -79,6 +89,16 @@ export const toProduct = (product: DivisionProduct, featuredRank: number): Produ
 /** Products and sub-categories of one division (Medusa, or demo data as fallback). */
 export async function getShopData(division: Division): Promise<ShopData> {
   const catalog = await getDivisionCatalog(division)
+  // PREVIEW ONLY: sample products while the admin has none in this division
+  if (SHOW_PREVIEW_PRODUCTS && !catalog?.products.length) {
+    return {
+      products: getPreviewProducts(division),
+      categories: catalog
+        ? catalog.categories.map((category) => toCategory(category, division))
+        : getCategoriesByDivision(division),
+      source: 'preview',
+    }
+  }
   if (!catalog) {
     return {
       products: getProductsByDivision(division),
@@ -96,5 +116,6 @@ export async function getShopData(division: Division): Promise<ShopData> {
 /** A product by slug: Medusa first (handle), then the demo products. */
 export async function getShopProduct(slug: string): Promise<Product | undefined> {
   const product = await getMedusaProduct(slug)
-  return product ? toProduct(product, 0) : getProduct(slug)
+  if (product) return toProduct(product, 0)
+  return (SHOW_PREVIEW_PRODUCTS ? getPreviewProduct(slug) : undefined) ?? getProduct(slug)
 }

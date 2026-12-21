@@ -19,7 +19,10 @@ export const Accordion = ({
   className?: string
 }) => (
   <RadixAccordion.Root
-    className={cn('divide-y divide-line rounded-[var(--radius-card)] border border-line', className)}
+    className={cn(
+      'divide-y divide-line rounded-[var(--radius-card)] border border-line',
+      className,
+    )}
     defaultValue={defaultOpen}
     type="multiple"
   >
@@ -34,7 +37,9 @@ export const Accordion = ({
             />
           </RadixAccordion.Trigger>
         </RadixAccordion.Header>
-        <RadixAccordion.Content className="px-4 pb-4 text-muted">{item.content}</RadixAccordion.Content>
+        <RadixAccordion.Content className="px-4 pb-4 text-muted">
+          {item.content}
+        </RadixAccordion.Content>
       </RadixAccordion.Item>
     ))}
   </RadixAccordion.Root>

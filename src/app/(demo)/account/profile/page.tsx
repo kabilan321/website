@@ -14,9 +14,28 @@ export default function ProfilePage() {
         <DummyForm
           collection="customers"
           fields={[
-            { name: 'name', label: 'Full name', type: 'name', required: true, defaultValue: 'Demo Customer' },
-            { name: 'phone', label: 'Mobile number', type: 'phone', required: true, defaultValue: '9876543210' },
-            { name: 'email', label: 'Email', type: 'email', required: true, full: true, defaultValue: 'demo@ecozynth.example' },
+            {
+              name: 'name',
+              label: 'Full name',
+              type: 'name',
+              required: true,
+              defaultValue: 'Demo Customer',
+            },
+            {
+              name: 'phone',
+              label: 'Mobile number',
+              type: 'phone',
+              required: true,
+              defaultValue: '9876543210',
+            },
+            {
+              name: 'email',
+              label: 'Email',
+              type: 'email',
+              required: true,
+              full: true,
+              defaultValue: 'demo@ecozynth.example',
+            },
           ]}
           submitLabel="Save changes"
           successText="Your name, mobile number and email have been updated."

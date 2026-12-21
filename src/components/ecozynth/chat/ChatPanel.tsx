@@ -1,10 +1,16 @@
 'use client'
 
-import { Bot, MessageCircle, MoreVertical, X } from 'lucide-react'
+import { MessageCircle, MoreHorizontal, X } from 'lucide-react'
 import Image from 'next/image'
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 
-import { type ActionResult, chatBack, chatMessage, chatRestart, chatStart } from '@/lib/chat-actions'
+import {
+  type ActionResult,
+  chatBack,
+  chatMessage,
+  chatRestart,
+  chatStart,
+} from '@/lib/chat-actions'
 
 import { getTracking } from '../tracking'
 import { cn } from '../ui/cn'
@@ -15,15 +21,31 @@ import { entryForPath, telLink, waLink } from './entry'
 import { clearChat, loadChat, saveChat } from './storage'
 import type { BotMessage, ChatConfig, ChatInput, ChatLine, ChatProgress, ChatReply } from './types'
 
-const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`)
+/** The bot's picture (public/brand). */
+export const BOT_AVATAR = '/brand/eco-assistant.svg'
+
+const newId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random()}`
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const typingDelay = (m: BotMessage) => 400 + Math.min(500, (m.type === 'text' ? m.text.length : 60) * 6)
+const reducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const typingDelay = (m: BotMessage) =>
+  400 + Math.min(500, (m.type === 'text' ? m.text.length : 60) * 6)
 
 const NONE: ChatInput = { type: 'none' }
 
 /** The chat window. Loaded only when the visitor opens the chat. */
-export default function ChatPanel({ config, pathname, onClose }: { config: ChatConfig; pathname: string; onClose: () => void }) {
+export default function ChatPanel({
+  config,
+  pathname,
+  onClose,
+}: {
+  config: ChatConfig
+  pathname: string
+  onClose: () => void
+}) {
   const [lines, setLines] = useState<ChatLine[]>([])
   const [input, setInput] = useState<ChatInput>(NONE)
   const [progress, setProgress] = useState<ChatProgress>(null)
@@ -71,7 +93,10 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
           type: 'handoff',
           open: true,
           text: 'You can still reach us directly:',
-          whatsapp_url: waLink(config.whatsapp_number, 'Hi Ecozynth! I need help (from your website chat).'),
+          whatsapp_url: waLink(
+            config.whatsapp_number,
+            'Hi Ecozynth! I need help (from your website chat).',
+          ),
           call_url: telLink(config.call_number),
         },
       })
@@ -101,7 +126,8 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
         referenceRef.current = reply.lead_reference
         setReference(reply.lead_reference)
       }
-      if (reply.messages.some((m) => m.type === 'success')) track('chat_completed', { reference: reply.lead_reference })
+      if (reply.messages.some((m) => m.type === 'success'))
+        track('chat_completed', { reference: reply.lead_reference })
     },
     [reveal],
   )
@@ -124,9 +150,10 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
   useEffect(() => {
     alive.current = true
     // React dev mode runs effects twice: start the chat only once.
-    if (started.current) return () => {
-      alive.current = false
-    }
+    if (started.current)
+      return () => {
+        alive.current = false
+      }
     started.current = true
     const saved = loadChat()
     void (async () => {
@@ -138,7 +165,12 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
       setSessionId(saved.session_id)
       referenceRef.current = saved.reference
       setReference(saved.reference)
-      const res = await chatStart({ session_id: saved.session_id, entry: 'default', page: pathname, tracking: getTracking() })
+      const res = await chatStart({
+        session_id: saved.session_id,
+        entry: 'default',
+        page: pathname,
+        tracking: getTracking(),
+      })
       if (!alive.current) return
       if (res.ok && res.data.resumed) {
         setInput(res.data.input)
@@ -146,7 +178,12 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
         setDone(res.data.done)
         setBusy(false)
       } else if (res.ok) {
-        append({ id: newId(), from: 'system', text: 'Your earlier chat had expired, so we started a new one.', tone: 'info' })
+        append({
+          id: newId(),
+          from: 'system',
+          text: 'Your earlier chat had expired, so we started a new one.',
+          tone: 'info',
+        })
         await apply(res.data)
         setBusy(false)
       } else {
@@ -163,13 +200,15 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
 
   // Keep the chat for 24 hours.
   useEffect(() => {
-    if (sessionId && lines.length) saveChat({ session_id: sessionId, lines, input, progress, done, reference })
+    if (sessionId && lines.length)
+      saveChat({ session_id: sessionId, lines, input, progress, done, reference })
   }, [sessionId, lines, input, progress, done, reference])
 
   // Follow new messages unless the visitor scrolled up to read.
   useEffect(() => {
     const el = listRef.current
-    if (el && atBottom.current) el.scrollTo({ top: el.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    if (el && atBottom.current)
+      el.scrollTo({ top: el.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })
   }, [lines, typing, input])
 
   // Focus the window when it opens; lock page scroll on phones.
@@ -190,17 +229,27 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
     if (!alive.current) return
     if (res.ok) await apply(res.data)
     else if (res.error === 'expired') {
-      append({ id: newId(), from: 'system', text: 'This chat had expired, so we started a new one.', tone: 'info' })
+      append({
+        id: newId(),
+        from: 'system',
+        text: 'This chat had expired, so we started a new one.',
+        tone: 'info',
+      })
       await startFresh()
     } else if (res.error === 'validation') setInputError(res.message)
-    else if (res.error === 'rate_limited') append({ id: newId(), from: 'system', text: res.message, tone: 'error' })
+    else if (res.error === 'rate_limited')
+      append({ id: newId(), from: 'system', text: res.message, tone: 'error' })
     else fallback(res.message)
     setBusy(false)
   }
 
   const send = (value: string | string[], label: string) => {
     if (busy || !sessionId) return
-    if (typeof value === 'string' && config.quick_replies.some((q) => q.id === value && !value.startsWith('__'))) track('chat_flow_start', { flow: value })
+    if (
+      typeof value === 'string' &&
+      config.quick_replies.some((q) => q.id === value && !value.startsWith('__'))
+    )
+      track('chat_flow_start', { flow: value })
     append({ id: newId(), from: 'user', text: label })
     atBottom.current = true
     void run(() => chatMessage({ session_id: sessionId, value }))
@@ -225,11 +274,18 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
       return
     }
     if (e.key !== 'Tab' || !panelRef.current) return
-    const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+    const items = Array.from(
+      panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    )
     if (!items.length) return
     const first = items[0]
     const last = items[items.length - 1]
-    if (e.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
+    if (
+      e.shiftKey &&
+      (document.activeElement === first || document.activeElement === panelRef.current)
+    ) {
       e.preventDefault()
       last.focus()
     } else if (!e.shiftKey && document.activeElement === last) {
@@ -244,7 +300,7 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
     <div
       aria-labelledby="eco-chat-title"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex flex-col bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] focus:outline-none sm:inset-auto sm:right-4 sm:bottom-24 sm:h-[600px] sm:max-h-[calc(100dvh-7rem)] sm:w-[380px] sm:overflow-hidden sm:rounded-[var(--radius-card)] sm:border sm:border-line sm:pt-0 sm:pb-0 sm:shadow-xl"
+      className="fixed inset-0 z-50 flex flex-col bg-surface-alt pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] focus:outline-none sm:inset-auto sm:right-4 sm:bottom-24 sm:h-[600px] sm:max-h-[calc(100dvh-7rem)] sm:w-[380px] sm:overflow-hidden sm:rounded-[var(--radius-card)] sm:border sm:border-line sm:pt-0 sm:pb-0 sm:shadow-xl"
       id="eco-chat-panel"
       onKeyDown={onKeyDown}
       ref={panelRef}
@@ -252,66 +308,120 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
       tabIndex={-1}
     >
       {/* Header */}
-      <div className="flex items-center gap-3 border-b border-line bg-brand-green-dark px-3 py-2.5 text-surface">
-        <span className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface text-brand-green-dark">
-          {config.avatar_url ? (
-            <Image alt="" className="size-10 object-cover" height={40} src={config.avatar_url} unoptimized width={40} />
-          ) : (
-            <Bot aria-hidden className="size-5" />
-          )}
+      <div className="flex items-center gap-3 bg-ink px-4 py-3 text-surface">
+        <span className="relative shrink-0">
+          <Image
+            alt=""
+            className="size-11 rounded-full"
+            height={44}
+            src={BOT_AVATAR}
+            unoptimized
+            width={44}
+          />
+          <span
+            aria-hidden
+            className={cn(
+              'absolute right-0 bottom-0 size-3 rounded-full border-2 border-ink',
+              config.is_open_now ? 'bg-brand-green' : 'bg-muted',
+            )}
+          />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-heading text-base font-semibold" id="eco-chat-title">
+          <h2
+            className="truncate font-heading text-base leading-tight font-semibold text-surface"
+            id="eco-chat-title"
+          >
             {config.bot_name}
           </h2>
-          <p className="flex items-center gap-1.5 text-xs whitespace-nowrap text-surface/90">
-            <span aria-hidden className={cn('inline-block size-2 rounded-full', config.is_open_now ? 'bg-brand-green' : 'bg-surface/60')} />
+          <p className="truncate text-xs text-surface/70">
             {config.is_open_now ? 'Online now' : 'Replies soon'}
           </p>
         </div>
         <a
           aria-label="Chat with us on WhatsApp"
-          className="inline-flex size-11 items-center justify-center rounded-full hover:bg-surface/15"
-          href={waLink(config.whatsapp_number, reference ? `Hi Ecozynth! My reference is ${reference}.` : 'Hi Ecozynth!')}
+          className="inline-flex size-9 items-center justify-center rounded-full bg-surface/10 text-surface hover:bg-surface/20"
+          href={waLink(
+            config.whatsapp_number,
+            reference ? `Hi Ecozynth! My reference is ${reference}.` : 'Hi Ecozynth!',
+          )}
           onClick={() => track('whatsapp_click', { from: 'chat_header' })}
           rel="noopener noreferrer"
           target="_blank"
+          title="WhatsApp"
         >
-          <MessageCircle aria-hidden className="size-5" />
+          <MessageCircle aria-hidden className="size-[18px]" />
         </a>
         <div className="relative">
-          <button aria-expanded={menuOpen} aria-haspopup="menu" aria-label="Chat options" className="inline-flex size-11 items-center justify-center rounded-full hover:bg-surface/15" onClick={() => setMenuOpen((o) => !o)} type="button">
-            <MoreVertical aria-hidden className="size-5" />
+          <button
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            aria-label="Chat options"
+            className="inline-flex size-9 items-center justify-center rounded-full text-surface/75 hover:bg-surface/10 hover:text-surface"
+            onClick={() => setMenuOpen((o) => !o)}
+            title="Options"
+            type="button"
+          >
+            <MoreHorizontal aria-hidden className="size-5" />
           </button>
           {menuOpen ? (
-            <div className="absolute top-12 right-0 z-10 w-48 overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface py-1 text-sm text-ink shadow-lg" role="menu">
-              <button className="flex min-h-11 w-full items-center px-4 text-left hover:bg-surface-hover disabled:opacity-50" disabled={busy} onClick={back} role="menuitem" type="button">
+            <div
+              className="absolute top-11 right-0 z-10 w-48 overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface py-1 text-sm text-ink shadow-lg"
+              role="menu"
+            >
+              <button
+                className="flex min-h-11 w-full items-center px-4 text-left hover:bg-surface-hover disabled:opacity-50"
+                disabled={busy}
+                onClick={back}
+                role="menuitem"
+                type="button"
+              >
                 Back
               </button>
-              <button className="flex min-h-11 w-full items-center px-4 text-left hover:bg-surface-hover disabled:opacity-50" disabled={busy} onClick={restart} role="menuitem" type="button">
+              <button
+                className="flex min-h-11 w-full items-center px-4 text-left hover:bg-surface-hover disabled:opacity-50"
+                disabled={busy}
+                onClick={restart}
+                role="menuitem"
+                type="button"
+              >
                 Start over
               </button>
-              <button className="flex min-h-11 w-full items-center px-4 text-left hover:bg-surface-hover disabled:opacity-50" disabled={busy} onClick={() => send('__human', 'Talk to a person')} role="menuitem" type="button">
+              <button
+                className="flex min-h-11 w-full items-center px-4 text-left hover:bg-surface-hover disabled:opacity-50"
+                disabled={busy}
+                onClick={() => send('__human', 'Talk to a person')}
+                role="menuitem"
+                type="button"
+              >
                 Talk to a person
               </button>
             </div>
           ) : null}
         </div>
-        <button aria-label="Close chat" className="inline-flex size-11 items-center justify-center rounded-full hover:bg-surface/15" onClick={onClose} type="button">
+        <button
+          aria-label="Close chat"
+          className="inline-flex size-9 items-center justify-center rounded-full text-surface/75 hover:bg-surface/10 hover:text-surface"
+          onClick={onClose}
+          title="Close"
+          type="button"
+        >
           <X aria-hidden className="size-5" />
         </button>
       </div>
 
       {/* Progress */}
       {progress && !done ? (
-        <div className="border-b border-line px-4 py-2">
+        <div className="border-b border-line bg-surface px-4 py-2">
           <div className="flex justify-between text-xs text-muted">
             <span>
               Step {progress.step} of {progress.total}
             </span>
           </div>
           <div aria-hidden className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-alt">
-            <div className="h-full rounded-full bg-brand-green transition-[width] motion-reduce:transition-none" style={{ width: `${Math.min(100, (progress.step / progress.total) * 100)}%` }} />
+            <div
+              className="h-full rounded-full bg-ink transition-[width] motion-reduce:transition-none"
+              style={{ width: `${Math.min(100, (progress.step / progress.total) * 100)}%` }}
+            />
           </div>
         </div>
       ) : null}
@@ -334,13 +444,26 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
           ) : line.from === 'system' ? (
             <SystemNote key={line.id} text={line.text} tone={line.tone} />
           ) : (
-            <BotBubble key={line.id} message={line.message} onBook={canBook ? () => send('yes', 'Yes, book it') : null} onClose={onClose} />
+            <BotBubble
+              key={line.id}
+              message={line.message}
+              onBook={canBook ? () => send('yes', 'Yes, book it') : null}
+              onClose={onClose}
+            />
           ),
         )}
         {typing ? (
-          <div aria-label={`${config.bot_name} is typing`} className="flex w-16 items-center justify-center gap-1 rounded-2xl rounded-bl-md bg-surface-alt px-3 py-3" role="status">
+          <div
+            aria-label={`${config.bot_name} is typing`}
+            className="flex w-16 items-center justify-center gap-1 rounded-2xl rounded-bl-md bg-surface px-3 py-3 shadow-sm ring-1 ring-line"
+            role="status"
+          >
             {[0, 1, 2].map((i) => (
-              <span className="size-1.5 animate-bounce rounded-full bg-muted motion-reduce:animate-none" key={i} style={{ animationDelay: `${i * 150}ms` }} />
+              <span
+                className="size-1.5 animate-bounce rounded-full bg-muted motion-reduce:animate-none"
+                key={i}
+                style={{ animationDelay: `${i * 150}ms` }}
+              />
             ))}
           </div>
         ) : null}
@@ -356,7 +479,13 @@ export default function ChatPanel({ config, pathname, onClose }: { config: ChatC
         {busy && input.type === 'none' && !done ? (
           <p className="py-2 text-center text-xs text-muted">…</p>
         ) : (
-          <ChatInputArea disabled={busy || typing} input={input} key={`${lines.length}-${input.type}`} onRestart={restart} onSend={send} />
+          <ChatInputArea
+            disabled={busy || typing}
+            input={input}
+            key={`${lines.length}-${input.type}`}
+            onRestart={restart}
+            onSend={send}
+          />
         )}
       </div>
     </div>

@@ -46,6 +46,8 @@ export const Placeholder = ({
     role={label ? 'img' : undefined}
   >
     <Icon className="size-8 opacity-80" name={icon} strokeWidth={1.5} />
-    {label ? <span className="px-3 text-center text-xs font-medium text-muted">{label}</span> : null}
+    {label ? (
+      <span className="px-3 text-center text-xs font-medium text-muted">{label}</span>
+    ) : null}
   </div>
 )

@@ -143,7 +143,14 @@ export const TextField = ({
     />
   )
   return (
-    <FieldShell className={className} error={error} hint={hint} id={id} label={label} required={required}>
+    <FieldShell
+      className={className}
+      error={error}
+      hint={hint}
+      id={id}
+      label={label}
+      required={required}
+    >
       {prefix ? (
         <div className="flex">
           <span className="inline-flex items-center rounded-l-[var(--radius-ui)] border border-r-0 border-line bg-surface-alt px-3 text-base text-muted">
@@ -190,7 +197,14 @@ export const SelectField = ({
 }) => {
   const id = useId()
   return (
-    <FieldShell className={className} error={error} hint={hint} id={id} label={label} required={required}>
+    <FieldShell
+      className={className}
+      error={error}
+      hint={hint}
+      id={id}
+      label={label}
+      required={required}
+    >
       <select
         aria-describedby={describedBy(id, error, hint)}
         aria-invalid={error ? true : undefined}
@@ -247,7 +261,14 @@ export const TextareaField = ({
   const id = useId()
   const count = value.trim().length
   return (
-    <FieldShell className={className} error={error} hint={hint} id={id} label={label} required={required}>
+    <FieldShell
+      className={className}
+      error={error}
+      hint={hint}
+      id={id}
+      label={label}
+      required={required}
+    >
       <textarea
         aria-describedby={cn(describedBy(id, error, hint), showCount && `${id}-count`) || undefined}
         aria-invalid={error ? true : undefined}
@@ -266,7 +287,10 @@ export const TextareaField = ({
       {showCount ? (
         <p
           aria-live="polite"
-          className={cn('text-right text-xs', minLength && count < minLength ? 'text-muted' : 'text-success')}
+          className={cn(
+            'text-right text-xs',
+            minLength && count < minLength ? 'text-muted' : 'text-success',
+          )}
           id={`${id}-count`}
         >
           {count}
@@ -317,7 +341,9 @@ export const CheckboxField = ({
         />
         <span className="text-base text-ink">
           {label}
-          {description ? <span className="mt-0.5 block text-sm text-muted">{description}</span> : null}
+          {description ? (
+            <span className="mt-0.5 block text-sm text-muted">{description}</span>
+          ) : null}
         </span>
       </label>
       {error ? <FieldError id={`${id}-error`} message={error} /> : null}
@@ -354,7 +380,12 @@ export const CheckboxGroup = ({
     >
       <legend className="mb-1 text-sm font-medium text-ink">
         {label}
-        {required ? <span aria-hidden className="text-danger"> *</span> : null}
+        {required ? (
+          <span aria-hidden className="text-danger">
+            {' '}
+            *
+          </span>
+        ) : null}
       </legend>
       <div
         className={cn(
@@ -423,7 +454,12 @@ export const RadioGroup = ({
     >
       <legend className="mb-1 text-sm font-medium text-ink">
         {label}
-        {required ? <span aria-hidden className="text-danger"> *</span> : null}
+        {required ? (
+          <span aria-hidden className="text-danger">
+            {' '}
+            *
+          </span>
+        ) : null}
       </legend>
       <div
         className={cn(
@@ -486,7 +522,14 @@ export const DateField = ({
   const id = useId()
   const { label, name, value, onChange, onBlur, error, hint, required, disabled, className } = props
   return (
-    <FieldShell className={className} error={error} hint={hint} id={id} label={label} required={required}>
+    <FieldShell
+      className={className}
+      error={error}
+      hint={hint}
+      id={id}
+      label={label}
+      required={required}
+    >
       <input
         aria-describedby={describedBy(id, error, hint)}
         aria-invalid={error ? true : undefined}
@@ -530,7 +573,14 @@ export const FileField = ({
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   return (
-    <FieldShell className={className} error={error} hint={hint} id={id} label={label} required={required}>
+    <FieldShell
+      className={className}
+      error={error}
+      hint={hint}
+      id={id}
+      label={label}
+      required={required}
+    >
       <div
         className={cn(
           'flex flex-wrap items-center gap-3 rounded-[var(--radius-ui)] border border-dashed border-line p-3',
@@ -550,7 +600,12 @@ export const FileField = ({
           ref={inputRef}
           type="file"
         />
-        <Button disabled={disabled} onClick={() => inputRef.current?.click()} size="sm" variant="outline">
+        <Button
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
+          size="sm"
+          variant="outline"
+        >
           <Paperclip aria-hidden className="size-4" />
           Choose file
         </Button>
@@ -602,7 +657,8 @@ export const OTPInput = ({
   const refs = useRef<(HTMLInputElement | null)[]>([])
   const digits = Array.from({ length }, (_, i) => value[i] ?? '')
 
-  const focusBox = (index: number) => refs.current[Math.max(0, Math.min(index, length - 1))]?.focus()
+  const focusBox = (index: number) =>
+    refs.current[Math.max(0, Math.min(index, length - 1))]?.focus()
 
   const setDigits = (start: number, input: string) => {
     const clean = input.replace(/\D/g, '')
@@ -619,7 +675,10 @@ export const OTPInput = ({
   }
 
   return (
-    <fieldset aria-describedby={error ? `${id}-error` : undefined} className="flex min-w-0 flex-col gap-1.5">
+    <fieldset
+      aria-describedby={error ? `${id}-error` : undefined}
+      className="flex min-w-0 flex-col gap-1.5"
+    >
       <legend className="mb-1 text-sm font-medium text-ink">{label}</legend>
       <div className="grid max-w-sm grid-cols-6 gap-2">
         {digits.map((digit, index) => (
@@ -642,7 +701,8 @@ export const OTPInput = ({
                 return
               }
               // Box already had a digit: keep only what was newly typed.
-              const fresh = digit && input.length > 1 && input.startsWith(digit) ? input.slice(1) : input
+              const fresh =
+                digit && input.length > 1 && input.startsWith(digit) ? input.slice(1) : input
               setDigits(index, fresh)
             }}
             onFocus={(event) => event.target.select()}
@@ -694,7 +754,13 @@ export const SubmitButton = ({
   fullWidth?: boolean
   className?: string
 }) => (
-  <Button className={className} fullWidth={fullWidth} loading={loading} size="lg" type="submit">
+  <Button
+    className={cn(!fullWidth && 'max-sm:w-full', className)}
+    fullWidth={fullWidth}
+    loading={loading}
+    size="lg"
+    type="submit"
+  >
     {loading ? 'Please wait…' : children}
   </Button>
 )

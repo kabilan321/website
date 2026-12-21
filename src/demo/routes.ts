@@ -56,24 +56,22 @@ export const siteMap: RouteGroup[] = [
   {
     title: 'Solar',
     routes: [
-      { label: 'Solar Savings Calculator', href: '/solar-calculator', phase: 5 },
+      { label: 'Commercial Solar', href: '/commercial-solar', phase: 5 },
       { label: 'Get a Quote / Free Site Survey', href: '/solar-quote', phase: 5 },
       { label: 'Solar Subsidy Information', href: '/solar-subsidy', phase: 5 },
     ],
   },
   {
     title: 'Aqua',
-    routes: [
-      { label: 'Free Water Test Request', href: '/water-test', phase: 6 },
-      { label: 'Which Filter Do I Need?', href: '/filter-guide', phase: 6 },
-    ],
+    routes: [{ label: 'Which Filter Do I Need?', href: '/filter-guide', phase: 6 }],
   },
   {
     title: 'Support',
     routes: [
       { label: 'Installation Videos', href: '/installation-videos', phase: 6 },
-      { label: 'Warranty Registration', href: '/warranty-registration', phase: 6 },
       { label: 'Service / AMC Request', href: '/service-request', phase: 6 },
+      { label: 'Aqua Service', href: '/aqua-service', phase: 6 },
+      { label: 'Solar Service', href: '/solar-service', phase: 6 },
       { label: 'FAQ', href: '/faq', phase: 6 },
       { label: 'Contact Us', href: '/contact', phase: 6 },
     ],
@@ -91,7 +89,6 @@ export const siteMap: RouteGroup[] = [
       { label: 'About Us', href: '/about', phase: 7 },
       { label: 'Blog', href: '/blog', phase: 7 },
       { label: 'Blog Article (example)', href: '/blog/signs-your-home-has-hard-water', phase: 7 },
-      { label: 'Certificates & Downloads', href: '/certificates', phase: 7 },
     ],
   },
   {
@@ -123,7 +120,6 @@ export const headerNav: NavItem[] = [
       { label: 'All Aqua products', href: '/aqua' },
       ...aquaCategories.map((c) => ({ label: c.name, href: `/aqua?category=${c.slug}` })),
       { label: 'Which filter do I need?', href: '/filter-guide' },
-      { label: 'Free water test', href: '/water-test' },
     ],
   },
   {
@@ -132,7 +128,9 @@ export const headerNav: NavItem[] = [
     children: [
       { label: 'All Solar products', href: '/solar' },
       ...solarCategories.map((c) => ({ label: c.name, href: `/solar?category=${c.slug}` })),
-      { label: 'Solar Calculator', href: '/solar-calculator' },
+      { label: 'Commercial solar', href: '/commercial-solar' },
+      { label: 'Solar subsidy', href: '/solar-subsidy' },
+      { label: 'Savings calculator', href: '/#savings-calculator' },
       { label: 'Get a Quote', href: '/solar-quote' },
     ],
   },
@@ -141,15 +139,14 @@ export const headerNav: NavItem[] = [
     href: '/faq',
     children: [
       { label: 'Installation Videos', href: '/installation-videos' },
-      { label: 'Warranty Registration', href: '/warranty-registration' },
-      { label: 'Service Request', href: '/service-request' },
+      { label: 'Aqua Service', href: '/aqua-service' },
+      { label: 'Solar Service', href: '/solar-service' },
       { label: 'Track Order', href: '/track-order' },
       { label: 'FAQ', href: '/faq' },
     ],
   },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
-  { label: 'Colour palette', href: '/style-guide' },
 ]
 
 /* ------------------------------------------------------------------ */
@@ -158,22 +155,27 @@ export const headerNav: NavItem[] = [
 
 export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
-    title: 'Shop',
+    title: 'Aqua',
     links: [
-      { label: 'Aqua products', href: '/aqua' },
-      { label: 'Solar products', href: '/solar' },
+      { label: 'All Aqua products', href: '/aqua' },
+      { label: 'Water softeners', href: '/aqua?category=automatic-water-softener' },
+      {
+        label: 'Whole-house conditioners',
+        href: '/aqua?category=independent-house-water-conditioner',
+      },
+      { label: 'Shower filters', href: '/aqua?category=shower-head-filter' },
+      { label: 'Tap filters', href: '/aqua?category=tap-filter' },
       { label: 'Which filter do I need?', href: '/filter-guide' },
-      { label: 'Free water test', href: '/water-test' },
-      { label: 'Search', href: '/search' },
-      { label: 'Cart', href: '/cart' },
     ],
   },
   {
     title: 'Solar',
     links: [
-      { label: 'Solar calculator', href: '/solar-calculator' },
-      { label: 'Get a quote', href: '/solar-quote' },
-      { label: 'Book a site survey', href: '/solar-quote' },
+      { label: 'All Solar products', href: '/solar' },
+      { label: 'Hybrid solar kits', href: '/solar?category=5kw-hybrid-solar-kit' },
+      { label: 'Commercial solar', href: '/commercial-solar' },
+      { label: 'Solar calculator', href: '/#savings-calculator' },
+      { label: 'Get a quote / site survey', href: '/solar-quote' },
       { label: 'Solar subsidy', href: '/solar-subsidy' },
     ],
   },
@@ -182,8 +184,8 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     links: [
       { label: 'Track order', href: '/track-order' },
       { label: 'Installation videos', href: '/installation-videos' },
-      { label: 'Warranty registration', href: '/warranty-registration' },
-      { label: 'Service / AMC request', href: '/service-request' },
+      { label: 'Aqua service & AMC', href: '/aqua-service' },
+      { label: 'Solar service & AMC', href: '/solar-service' },
       { label: 'FAQ', href: '/faq' },
       { label: 'Contact us', href: '/contact' },
       { label: 'My account', href: '/account' },
@@ -194,10 +196,8 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     links: [
       { label: 'About us', href: '/about' },
       { label: 'Blog', href: '/blog' },
-      { label: 'Certificates & downloads', href: '/certificates' },
       { label: 'Become a dealer', href: '/dealer' },
       { label: 'Bulk & business enquiry', href: '/bulk-enquiry' },
-      { label: 'Colour palette', href: '/style-guide' },
     ],
   },
   {

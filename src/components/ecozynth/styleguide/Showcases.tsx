@@ -29,8 +29,22 @@ export const FieldStates = () => {
   const [value, setValue] = useState('')
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <TextField label="Normal" name="sg-normal" required onChange={setValue} placeholder="Type here" value={value} />
-      <TextField label="Focus" name="sg-focus" required onChange={() => {}} previewFocus value="Focused field" />
+      <TextField
+        label="Normal"
+        name="sg-normal"
+        required
+        onChange={setValue}
+        placeholder="Type here"
+        value={value}
+      />
+      <TextField
+        label="Focus"
+        name="sg-focus"
+        required
+        onChange={() => {}}
+        previewFocus
+        value="Focused field"
+      />
       <TextField
         error="Enter a valid 10-digit mobile number"
         label="Error"
@@ -40,7 +54,14 @@ export const FieldStates = () => {
         prefix="+91"
         value="12345"
       />
-      <TextField disabled required label="Disabled" name="sg-disabled" onChange={() => {}} value="Not editable" />
+      <TextField
+        disabled
+        required
+        label="Disabled"
+        name="sg-disabled"
+        onChange={() => {}}
+        value="Not editable"
+      />
     </div>
   )
 }
@@ -121,7 +142,14 @@ export const FormShowcase = () => {
         className="sm:col-span-2"
         columns={3}
         label="Problems you notice"
-        options={['Hair fall', 'Dry skin', 'White scaling', 'Stains', 'Bad taste/smell', 'Appliance damage']}
+        options={[
+          'Hair fall',
+          'Dry skin',
+          'White scaling',
+          'Stains',
+          'Bad taste/smell',
+          'Appliance damage',
+        ]}
       />
       <FileField
         {...form.field('invoice')}
@@ -175,13 +203,22 @@ export const InteractiveShowcase = () => {
         <Button onClick={() => setSheet(true)} variant="outline">
           Open bottom sheet
         </Button>
-        <Button onClick={() => toast.success('Added to cart', 'ShowerPure 15-Stage Shower Filter')} variant="outline">
+        <Button
+          onClick={() => toast.success('Added to cart', 'ShowerPure 15-Stage Shower Filter')}
+          variant="outline"
+        >
           Success toast
         </Button>
-        <Button onClick={() => toast.error('Something went wrong', 'Please try again.')} variant="outline">
+        <Button
+          onClick={() => toast.error('Something went wrong', 'Please try again.')}
+          variant="outline"
+        >
           Error toast
         </Button>
-        <Button onClick={() => toast.action('Item removed', 'Undo', () => toast.info('Restored'))} variant="outline">
+        <Button
+          onClick={() => toast.action('Item removed', 'Undo', () => toast.info('Restored'))}
+          variant="outline"
+        >
           Toast with undo
         </Button>
       </div>
@@ -191,8 +228,16 @@ export const InteractiveShowcase = () => {
       </div>
       <Accordion
         items={[
-          { id: 'a', title: 'Accordion item one', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.' },
-          { id: 'b', title: 'Accordion item two', content: 'Sed do eiusmod tempor incididunt ut labore.' },
+          {
+            id: 'a',
+            title: 'Accordion item one',
+            content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+          },
+          {
+            id: 'b',
+            title: 'Accordion item two',
+            content: 'Sed do eiusmod tempor incididunt ut labore.',
+          },
         ]}
       />
 

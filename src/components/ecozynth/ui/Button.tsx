@@ -26,10 +26,20 @@ const sizes = {
 export type ButtonVariant = keyof typeof variants
 export type ButtonSize = keyof typeof sizes
 
-type StyleProps = { variant?: ButtonVariant; size?: ButtonSize; fullWidth?: boolean; className?: string }
+type StyleProps = {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  fullWidth?: boolean
+  className?: string
+}
 
 /** Button classes, for styling a <Link> as a button. */
-export const buttonClasses = ({ variant = 'primary', size = 'md', fullWidth, className }: StyleProps = {}) =>
+export const buttonClasses = ({
+  variant = 'primary',
+  size = 'md',
+  fullWidth,
+  className,
+}: StyleProps = {}) =>
   cn(
     'inline-flex items-center justify-center gap-2 rounded-[var(--radius-ui)] font-medium whitespace-nowrap transition-colors',
     'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',

@@ -1,43 +1,34 @@
 import type { Metadata } from 'next'
 
-import { PageShell, TileGrid } from '@/components/ecozynth/blocks'
+import { PageShell } from '@/components/ecozynth/blocks'
+import { InstallationClips } from '@/components/ecozynth/InstallationClips'
 import { ButtonLink } from '@/components/ecozynth/ui/Button'
 import { Card } from '@/components/ecozynth/ui/layout'
-import { getProduct } from '@/demo/data/products'
-import { installationVideos } from '@/demo/data/videos'
+import { installationClips } from '@/demo/data/installation-clips'
 
 export const metadata: Metadata = { title: 'Installation Videos' }
 
 export default function InstallationVideosPage() {
   return (
     <PageShell
-      crumbs={[{ label: 'Support' }, { label: 'Installation videos' }]}
-      description="Short, step-by-step videos to help you install, maintain and get the most from your Ecozynth products."
+      description="See real solar systems installed by the Ecozynth team: rooftop panels, inverters and wiring."
       title="Installation videos"
     >
-      <TileGrid
-        items={installationVideos.map((v) => {
-          const product = getProduct(v.productSlug)
-          return {
-            title: v.title,
-            text: v.description,
-            meta: product ? `${v.category} · ${v.duration} · ${product.name}` : `${v.category} · ${v.duration}`,
-            icon: 'video' as const,
-            tone: product?.division,
-            href: product ? `/product/${product.slug}` : undefined,
-          }
-        })}
-        withImage
-      />
+      <InstallationClips clips={installationClips} intro="Tap a clip to play." />
       <Card className="mt-10 flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-semibold">Prefer a technician?</h2>
           <p className="text-sm text-muted">
-            Book an installation visit and our trained team will fit the product for you. Solar systems are always
+            Our trained team can fit your water softener or filter for you. Solar systems are always
             installed by Ecozynth technicians.
           </p>
         </div>
-        <ButtonLink href="/service-request">Book installation</ButtonLink>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/aqua-service">Book an Aqua visit</ButtonLink>
+          <ButtonLink href="/solar-service" variant="outline">
+            Book a Solar visit
+          </ButtonLink>
+        </div>
       </Card>
     </PageShell>
   )

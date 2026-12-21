@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { AccountShell } from '@/components/ecozynth/AccountShell'
-import { ComingSoonButton } from '@/components/ecozynth/AccountWidgets'
+import { AddressActions, ComingSoonButton } from '@/components/ecozynth/AccountWidgets'
 import { Badge } from '@/components/ecozynth/ui/Badge'
 import { Card } from '@/components/ecozynth/ui/layout'
 import { defaultAddress } from '@/demo/data/orders'
@@ -10,14 +10,22 @@ export const metadata: Metadata = { title: 'Saved Addresses' }
 
 const addresses = [
   defaultAddress,
-  { ...defaultAddress, id: 'addr-2', fullName: 'Demo Office', line1: 'Unit 4, 2nd Floor, Green Valley Business Centre',
-    line2: 'Outer Ring Road', isDefault: false },
+  {
+    ...defaultAddress,
+    id: 'addr-2',
+    fullName: 'Demo Office',
+    line1: 'Unit 4, 2nd Floor, Green Valley Business Centre',
+    line2: 'Outer Ring Road',
+    isDefault: false,
+  },
 ]
 
 export default function AddressesPage() {
   return (
     <AccountShell current="/account/addresses" title="Saved addresses">
-      <p className="mb-4 text-muted">Addresses you save here appear at checkout, so you can order in fewer steps.</p>
+      <p className="mb-4 text-muted">
+        Addresses you save here appear at checkout, so you can order in fewer steps.
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
         {addresses.map((a) => (
           <Card className="p-4" key={a.id}>
@@ -30,11 +38,15 @@ export default function AddressesPage() {
               <br />
               Phone: {a.phone}
             </p>
+            <AddressActions isDefault={Boolean(a.isDefault)} />
           </Card>
         ))}
       </div>
       <div className="mt-6">
-        <ComingSoonButton label="Add new address" message="Address editing is available in the final site" />
+        <ComingSoonButton
+          label="Add new address"
+          message="Address editing is available in the final site"
+        />
       </div>
     </AccountShell>
   )

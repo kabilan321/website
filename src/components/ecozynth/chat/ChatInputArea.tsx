@@ -1,6 +1,22 @@
 'use client'
 
-import { Check, SendHorizontal } from 'lucide-react'
+import {
+  Check,
+  CircleHelp,
+  Droplets,
+  Factory,
+  FlaskConical,
+  Handshake,
+  Home,
+  type LucideIcon,
+  Menu,
+  Pencil,
+  Phone,
+  RotateCcw,
+  SendHorizontal,
+  UserRound,
+  Wrench,
+} from 'lucide-react'
 import Link from 'next/link'
 import { type FormEvent, useId, useState } from 'react'
 
@@ -11,8 +27,30 @@ import type { ChatInput, ChatOption } from './types'
 export type SendFn = (value: string | string[], label: string) => void
 
 const chip =
-  'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green-dark disabled:opacity-50'
-const chipIdle = 'border-brand-green-dark/40 bg-surface text-brand-green-dark hover:bg-brand-green-light'
+  'inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green-dark disabled:opacity-50'
+const chipIdle = 'border-line bg-surface text-ink hover:border-ink/40 hover:bg-surface-hover'
+
+/** Icons for the main chat choices, matched by option id. */
+const OPTION_ICONS: Record<string, LucideIcon> = {
+  solar_home: Home,
+  solar_business: Factory,
+  water: Droplets,
+  water_test: FlaskConical,
+  service: Wrench,
+  dealer: Handshake,
+  faq: CircleHelp,
+  __human: UserRound,
+  callback: Phone,
+  confirm: Check,
+  __back: Pencil,
+  __restart: RotateCcw,
+  __menu: Menu,
+}
+
+const OptionIcon = ({ id }: { id: string }) => {
+  const Icon = OPTION_ICONS[id]
+  return Icon ? <Icon aria-hidden className="size-4 shrink-0 text-ink/60" /> : null
+}
 const field =
   'min-h-11 w-full rounded-full border border-line bg-surface px-4 text-base text-ink placeholder:text-muted focus:border-brand-green-dark focus:outline-none sm:text-sm'
 
@@ -27,17 +65,40 @@ const SendButton = ({ disabled, label = 'Send' }: { disabled?: boolean; label?: 
   </button>
 )
 
-const Chips = ({ options, onPick, disabled }: { options: ChatOption[]; onPick: (o: ChatOption) => void; disabled: boolean }) => (
+const Chips = ({
+  options,
+  onPick,
+  disabled,
+}: {
+  options: ChatOption[]
+  onPick: (o: ChatOption) => void
+  disabled: boolean
+}) => (
   <div className="flex flex-wrap gap-2">
     {options.map((o) => (
-      <button className={cn(chip, chipIdle)} disabled={disabled} key={o.id} onClick={() => onPick(o)} type="button">
+      <button
+        className={cn(chip, chipIdle)}
+        disabled={disabled}
+        key={o.id}
+        onClick={() => onPick(o)}
+        type="button"
+      >
+        <OptionIcon id={o.id} />
         {o.label}
       </button>
     ))}
   </div>
 )
 
-const MultiChips = ({ options, onSend, disabled }: { options: ChatOption[]; onSend: SendFn; disabled: boolean }) => {
+const MultiChips = ({
+  options,
+  onSend,
+  disabled,
+}: {
+  options: ChatOption[]
+  onSend: SendFn
+  disabled: boolean
+}) => {
   const [picked, setPicked] = useState<string[]>([])
   return (
     <div className="space-y-2">
@@ -47,13 +108,13 @@ const MultiChips = ({ options, onSend, disabled }: { options: ChatOption[]; onSe
           return (
             <button
               aria-pressed={on}
-              className={cn(chip, on ? 'border-brand-green-dark bg-brand-green-dark text-surface' : chipIdle)}
+              className={cn(chip, on ? 'border-ink bg-ink text-surface' : chipIdle)}
               disabled={disabled}
               key={o.id}
               onClick={() => setPicked((p) => (on ? p.filter((x) => x !== o.id) : [...p, o.id]))}
               type="button"
             >
-              {on ? <Check aria-hidden className="mr-1 size-4" /> : null}
+              {on ? <Check aria-hidden className="size-4" /> : null}
               {o.label}
             </button>
           )
@@ -123,7 +184,11 @@ const TextForm = ({
           {label}
         </label>
         <div className="relative flex-1">
-          {prefix ? <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-sm text-muted">{prefix}</span> : null}
+          {prefix ? (
+            <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-sm text-muted">
+              {prefix}
+            </span>
+          ) : null}
           <input
             aria-describedby={error ? `${id}-err` : undefined}
             aria-invalid={error ? true : undefined}
@@ -153,21 +218,40 @@ const TextForm = ({
   )
 }
 
-const DateInput = ({ input, onSend, disabled }: { input: Extract<ChatInput, { type: 'date' }>; onSend: SendFn; disabled: boolean }) => {
+const DateInput = ({
+  input,
+  onSend,
+  disabled,
+}: {
+  input: Extract<ChatInput, { type: 'date' }>
+  onSend: SendFn
+  disabled: boolean
+}) => {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
   const id = useId()
   const pick = () => {
     if (!value) return
     const day = new Date(`${value}T00:00:00Z`).getUTCDay()
-    if (input.disabled_weekdays.includes(day)) return setError('We don’t visit on Sundays. Please pick another day.')
-    if (value < input.min || value > input.max) return setError('Please pick a date from tomorrow up to 2 months ahead.')
-    const label = new Date(`${value}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+    if (input.disabled_weekdays.includes(day))
+      return setError('We don’t visit on Sundays. Please pick another day.')
+    if (value < input.min || value > input.max)
+      return setError('Please pick a date from tomorrow up to 2 months ahead.')
+    const label = new Date(`${value}T00:00:00Z`).toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    })
     onSend(value, label)
   }
   return (
     <div className="space-y-2">
-      <Chips disabled={disabled} onPick={(o) => onSend(o.id, o.label)} options={input.suggestions} />
+      <Chips
+        disabled={disabled}
+        onPick={(o) => onSend(o.id, o.label)}
+        options={input.suggestions}
+      />
       <div className="flex items-center gap-2">
         <label className="sr-only" htmlFor={id}>
           Pick another date
@@ -185,7 +269,12 @@ const DateInput = ({ input, onSend, disabled }: { input: Extract<ChatInput, { ty
           type="date"
           value={value}
         />
-        <button className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-brand-green-dark px-4 text-sm font-semibold text-surface hover:bg-brand-green disabled:opacity-50" disabled={disabled || !value} onClick={pick} type="button">
+        <button
+          className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-brand-green-dark px-4 text-sm font-semibold text-surface hover:bg-brand-green disabled:opacity-50"
+          disabled={disabled || !value}
+          onClick={pick}
+          type="button"
+        >
           Use date
         </button>
       </div>
@@ -198,13 +287,28 @@ const DateInput = ({ input, onSend, disabled }: { input: Extract<ChatInput, { ty
   )
 }
 
-const ConsentInput = ({ input, onSend, disabled }: { input: Extract<ChatInput, { type: 'consent' }>; onSend: SendFn; disabled: boolean }) => {
+const ConsentInput = ({
+  input,
+  onSend,
+  disabled,
+}: {
+  input: Extract<ChatInput, { type: 'consent' }>
+  onSend: SendFn
+  disabled: boolean
+}) => {
   const [checked, setChecked] = useState(false)
   const id = useId()
   return (
     <div className="space-y-2">
       <div className="flex items-start gap-3 rounded-[var(--radius-ui)] bg-surface-alt p-3">
-        <input checked={checked} className="mt-0.5 size-5 shrink-0 accent-[var(--brand-green-dark)]" disabled={disabled} id={id} onChange={(e) => setChecked(e.target.checked)} type="checkbox" />
+        <input
+          checked={checked}
+          className="mt-0.5 size-5 shrink-0 accent-[var(--brand-green-dark)]"
+          disabled={disabled}
+          id={id}
+          onChange={(e) => setChecked(e.target.checked)}
+          type="checkbox"
+        />
         <label className="text-sm text-ink" htmlFor={id}>
           {input.text}{' '}
           <Link className="text-brand-green-dark underline" href={input.policy_url} target="_blank">
@@ -212,7 +316,12 @@ const ConsentInput = ({ input, onSend, disabled }: { input: Extract<ChatInput, {
           </Link>
         </label>
       </div>
-      <button className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-brand-green-dark px-4 text-sm font-semibold text-surface hover:bg-brand-green disabled:opacity-50" disabled={disabled || !checked} onClick={() => onSend('__agree', 'I agree')} type="button">
+      <button
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-brand-green-dark px-4 text-sm font-semibold text-surface hover:bg-brand-green disabled:opacity-50"
+        disabled={disabled || !checked}
+        onClick={() => onSend('__agree', 'I agree')}
+        type="button"
+      >
         I agree, continue
       </button>
     </div>
@@ -235,26 +344,52 @@ export const ChatInputArea = ({
 }) => {
   switch (input.type) {
     case 'options':
-      if (input.multi) return <MultiChips disabled={disabled} onSend={onSend} options={input.options} />
+      if (input.multi)
+        return <MultiChips disabled={disabled} onSend={onSend} options={input.options} />
       return (
         <div className="space-y-2">
-          <Chips disabled={disabled} onPick={(o) => onSend(o.id, o.label)} options={input.options} />
-          {input.allow_text ? <TextForm disabled={disabled} label="Type your answer" onSubmit={(v) => onSend(v, v)} placeholder={input.placeholder ?? 'Type your answer'} /> : null}
+          <Chips
+            disabled={disabled}
+            onPick={(o) => onSend(o.id, o.label)}
+            options={input.options}
+          />
+          {input.allow_text ? (
+            <TextForm
+              disabled={disabled}
+              label="Type your answer"
+              onSubmit={(v) => onSend(v, v)}
+              placeholder={input.placeholder ?? 'Type your answer'}
+            />
+          ) : null}
         </div>
       )
     case 'slot':
-      return <Chips disabled={disabled} onPick={(o) => onSend(o.id, o.label)} options={input.options} />
+      return (
+        <Chips disabled={disabled} onPick={(o) => onSend(o.id, o.label)} options={input.options} />
+      )
     case 'text':
       return (
         <div className="space-y-2">
-          {input.skip_label ? <Chips disabled={disabled} onPick={() => onSend('__skip', input.skip_label ?? 'Skip')} options={[{ id: '__skip', label: input.skip_label }]} /> : null}
+          {input.skip_label ? (
+            <Chips
+              disabled={disabled}
+              onPick={() => onSend('__skip', input.skip_label ?? 'Skip')}
+              options={[{ id: '__skip', label: input.skip_label }]}
+            />
+          ) : null}
           <TextForm
             disabled={disabled}
             label="Type your answer"
             maxLength={input.max_length}
             onSubmit={(v) => onSend(v, v)}
             placeholder={input.placeholder ?? 'Type your answer'}
-            validate={(v) => (input.min_length && v.length < input.min_length ? (input.min_length > 2 ? `Please write at least ${input.min_length} characters.` : 'Please type your answer.') : null)}
+            validate={(v) =>
+              input.min_length && v.length < input.min_length
+                ? input.min_length > 2
+                  ? `Please write at least ${input.min_length} characters.`
+                  : 'Please type your answer.'
+                : null
+            }
           />
         </div>
       )
@@ -270,14 +405,30 @@ export const ChatInputArea = ({
           placeholder="10-digit mobile number"
           prefix="+91"
           type="tel"
-          validate={(v) => (PHONE.test(v.replace(/\D/g, '')) ? null : 'Please enter a valid 10-digit mobile number.')}
+          validate={(v) =>
+            PHONE.test(v.replace(/\D/g, '')) ? null : 'Please enter a valid 10-digit mobile number.'
+          }
         />
       )
     case 'email':
       return (
         <div className="space-y-2">
-          {input.optional ? <Chips disabled={disabled} onPick={() => onSend('__skip', 'Skip')} options={[{ id: '__skip', label: 'Skip' }]} /> : null}
-          <TextForm autoComplete="email" disabled={disabled} inputMode="email" label="Email" onSubmit={(v) => onSend(v, v)} placeholder="you@example.com" type="email" />
+          {input.optional ? (
+            <Chips
+              disabled={disabled}
+              onPick={() => onSend('__skip', 'Skip')}
+              options={[{ id: '__skip', label: 'Skip' }]}
+            />
+          ) : null}
+          <TextForm
+            autoComplete="email"
+            disabled={disabled}
+            inputMode="email"
+            label="Email"
+            onSubmit={(v) => onSend(v, v)}
+            placeholder="you@example.com"
+            type="email"
+          />
         </div>
       )
     case 'pincode':
@@ -290,7 +441,9 @@ export const ChatInputArea = ({
           maxLength={6}
           onSubmit={(v) => onSend(v, v)}
           placeholder="6-digit pincode"
-          validate={(v) => (/^[1-9]\d{5}$/.test(v) ? null : 'Please enter a valid 6-digit pincode.')}
+          validate={(v) =>
+            /^[1-9]\d{5}$/.test(v) ? null : 'Please enter a valid 6-digit pincode.'
+          }
         />
       )
     case 'number':
@@ -299,12 +452,19 @@ export const ChatInputArea = ({
           disabled={disabled}
           inputMode="numeric"
           label="Amount"
-          onSubmit={(v) => onSend(v, `${input.prefix ?? ''}${Number(v.replace(/[^\d]/g, '')).toLocaleString('en-IN')}`)}
+          onSubmit={(v) =>
+            onSend(
+              v,
+              `${input.prefix ?? ''}${Number(v.replace(/[^\d]/g, '')).toLocaleString('en-IN')}`,
+            )
+          }
           placeholder={input.placeholder}
           prefix={input.prefix}
           validate={(v) => {
             const n = Number(v.replace(/[₹,\s]/g, ''))
-            return Number.isFinite(n) && n >= input.min && n <= input.max ? null : `Please enter a number between ${input.min.toLocaleString('en-IN')} and ${input.max.toLocaleString('en-IN')}.`
+            return Number.isFinite(n) && n >= input.min && n <= input.max
+              ? null
+              : `Please enter a number between ${input.min.toLocaleString('en-IN')} and ${input.max.toLocaleString('en-IN')}.`
           }}
         />
       )
@@ -314,7 +474,11 @@ export const ChatInputArea = ({
       return <ConsentInput disabled={disabled} input={input} onSend={onSend} />
     case 'none':
       return (
-        <button className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:bg-surface-hover" onClick={onRestart} type="button">
+        <button
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink hover:bg-surface-hover"
+          onClick={onRestart}
+          type="button"
+        >
           Start a new chat
         </button>
       )

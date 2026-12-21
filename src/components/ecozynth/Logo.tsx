@@ -24,13 +24,22 @@ type LogoProps = {
   priority?: boolean
   /** e.g. close the mobile menu when the logo is tapped */
   onClick?: () => void
+  /** All-white version, for use on top of a dark photo. */
+  light?: boolean
 }
 
-export const Logo = ({ size = 'md', className, link = true, priority = false, onClick }: LogoProps) => {
+export const Logo = ({
+  size = 'md',
+  className,
+  link = true,
+  priority = false,
+  onClick,
+  light = false,
+}: LogoProps) => {
   const image = (
     <Image
       alt="Ecozynth"
-      className={cn('w-auto', heights[size])}
+      className={cn('w-auto transition-[filter]', heights[size], light && 'brightness-0 invert')}
       height={LOGO.height}
       priority={priority}
       src={LOGO.src}
@@ -41,7 +50,12 @@ export const Logo = ({ size = 'md', className, link = true, priority = false, on
   if (!link) return <span className={cn('inline-flex', className)}>{image}</span>
 
   return (
-    <Link aria-label="Ecozynth home" className={cn('inline-flex shrink-0', className)} href="/" onClick={onClick}>
+    <Link
+      aria-label="Ecozynth home"
+      className={cn('inline-flex min-h-11 shrink-0 items-center', className)}
+      href="/"
+      onClick={onClick}
+    >
       {image}
     </Link>
   )

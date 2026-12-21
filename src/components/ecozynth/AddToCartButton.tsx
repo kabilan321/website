@@ -1,14 +1,23 @@
 'use client'
 
-import { ShoppingCart } from 'lucide-react'
+import { Check, LoaderCircle, ShoppingCart } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 import type { Product } from '@/demo/data/types'
 import { addToCart } from '@/demo/state/cart'
-import { toast } from '@/demo/state/toast'
+import { openCart } from './cart/events'
 
 import { Button, type ButtonSize, type ButtonVariant } from './ui/Button'
+import { cn } from './ui/cn'
 
-/** Adds a product to the cart and confirms with a toast. Disabled when out of stock. */
+/** Short "Adding…" moment so the click feels answered, then "Added" before resetting. */
+const ADDING_MS = 400
+const ADDED_MS = 2000
+
+/**
+ * Adds a product to the cart and opens the side cart. Presses in on click, shows
+ * "Adding…" then "Added" with a tick. Disabled when out of stock.
+ */
 export const AddToCartButton = ({
   product,
   quantity = 1,
@@ -32,24 +41,55 @@ export const AddToCartButton = ({
   onAdded?: () => void
 }) => {
   const outOfStock = product.stock <= 0
+  const [state, setState] = useState<'idle' | 'adding' | 'added'>('idle')
+  const timers = useRef<number[]>([])
+
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
+
+  const onClick = () => {
+    if (state !== 'idle') return
+    setState('adding')
+    timers.current.push(
+      window.setTimeout(() => {
+        addToCart(product, quantity, variant)
+        onAdded?.()
+        setState('added')
+        openCart()
+        timers.current.push(window.setTimeout(() => setState('idle'), ADDED_MS))
+      }, ADDING_MS),
+    )
+  }
+
   return (
     <Button
-      className={className}
+      aria-live="polite"
+      className={cn(
+        'transition-all duration-200 active:scale-[0.97]',
+        state === 'added' && 'bg-success hover:bg-success',
+        className,
+      )}
       disabled={outOfStock}
       fullWidth={fullWidth}
-      onClick={() => {
-        const inCart = addToCart(product, quantity, variant)
-        toast.success(
-          'Added to cart',
-          `${product.name}${variant ? ` (${variant})` : ''} · ${inCart} in cart`,
-        )
-        onAdded?.()
-      }}
+      onClick={onClick}
       size={size}
       variant={buttonVariant}
     >
-      <ShoppingCart aria-hidden className="size-4" />
-      {outOfStock ? 'Out of stock' : label}
+      {state === 'adding' ? (
+        <>
+          <LoaderCircle aria-hidden className="size-4 animate-spin" />
+          Adding…
+        </>
+      ) : state === 'added' ? (
+        <>
+          <Check aria-hidden className="eco-pop size-4" strokeWidth={3} />
+          Added
+        </>
+      ) : (
+        <>
+          <ShoppingCart aria-hidden className="size-4" />
+          {outOfStock ? 'Out of stock' : label}
+        </>
+      )}
     </Button>
   )
 }

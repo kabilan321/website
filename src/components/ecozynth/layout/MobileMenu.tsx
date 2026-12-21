@@ -4,41 +4,31 @@ import * as Dialog from '@radix-ui/react-dialog'
 import {
   ArrowLeft,
   ChevronRight,
+  ClipboardCheck,
   Droplets,
-  Facebook,
-  Instagram,
-  Linkedin,
   MessageCircle,
   Phone,
   Sun,
   Truck,
-  Twitter,
   User,
   X,
-  Youtube,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
 import { CONTACT } from '@/demo/config'
+import { openLeadForm } from '../leads/events'
 import { headerNav, type NavItem } from '@/demo/routes'
 
 import { Logo } from '../Logo'
 import { cn } from '../ui/cn'
+import { socialProfiles } from './socials'
 
 const rowClass =
   'flex min-h-14 w-full items-center justify-between gap-3 border-b border-line px-4 text-left text-lg font-medium text-ink active:bg-surface-hover'
 
 const subRowClass =
   'flex min-h-13 w-full items-center justify-between gap-3 border-b border-line px-4 text-base text-ink active:bg-surface-hover'
-
-const socials = [
-  { label: 'Facebook', icon: Facebook },
-  { label: 'Instagram', icon: Instagram },
-  { label: 'YouTube', icon: Youtube },
-  { label: 'LinkedIn', icon: Linkedin },
-  { label: 'X (Twitter)', icon: Twitter },
-]
 
 /**
  * Menu body with drill-down submenus (tap "Aqua" → Aqua screen with Back).
@@ -76,6 +66,21 @@ const MenuPanels = ({ close }: { close: () => void }) => {
 
   return (
     <div>
+      {/* Main call to action, so the survey is one tap away on phones */}
+      <div className="px-4 pt-4">
+        <button
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-ui)] bg-brand-green-dark px-4 text-base font-semibold text-surface active:bg-brand-green"
+          onClick={() => {
+            close()
+            openLeadForm({ kind: 'survey' })
+          }}
+          type="button"
+        >
+          <ClipboardCheck aria-hidden className="size-5" />
+          Book a free site survey
+        </button>
+      </div>
+
       {/* Division shortcuts */}
       <div className="grid grid-cols-2 gap-3 p-4">
         <Link
@@ -125,7 +130,11 @@ const MenuPanels = ({ close }: { close: () => void }) => {
             { label: 'Track order', href: '/track-order', icon: Truck },
           ].map(({ label, href, icon: RowIcon }) => (
             <li key={href}>
-              <Link className="flex min-h-12 items-center gap-3 text-base" href={href} onClick={close}>
+              <Link
+                className="flex min-h-12 items-center gap-3 text-base"
+                href={href}
+                onClick={close}
+              >
                 <RowIcon aria-hidden className="size-5 text-brand-slate" />
                 {label}
               </Link>
@@ -144,19 +153,24 @@ const MenuPanels = ({ close }: { close: () => void }) => {
             </a>
           </li>
         </ul>
-        <ul aria-label="Social media" className="mt-4 mb-6 flex gap-1">
-          {socials.map(({ label, icon: SocialIcon }) => (
-            <li key={label}>
-              <a
-                aria-label={label}
-                className="inline-flex size-11 items-center justify-center rounded-full border border-line text-brand-slate"
-                href="#"
-              >
-                <SocialIcon aria-hidden className="size-5" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        {socialProfiles.length ? (
+          <ul aria-label="Social media" className="mt-4 flex gap-1">
+            {socialProfiles.map(({ label, icon: SocialIcon, href }) => (
+              <li key={label}>
+                <a
+                  aria-label={label}
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-line text-brand-slate"
+                  href={href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <SocialIcon className="size-5" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="h-6" />
       </div>
     </div>
   )
@@ -176,7 +190,9 @@ export const MobileMenu = ({
       <Dialog.Portal>
         <Dialog.Content
           aria-describedby={undefined}
-          className={cn('fixed inset-0 z-50 flex h-dvh flex-col bg-surface focus:outline-none lg:hidden')}
+          className={cn(
+            'fixed inset-0 z-50 flex h-dvh flex-col bg-surface focus:outline-none lg:hidden',
+          )}
         >
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
           {/* Same height as the site header so the switch feels seamless */}

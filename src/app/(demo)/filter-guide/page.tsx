@@ -1,89 +1,176 @@
+import {
+  ArrowRight,
+  Building,
+  GlassWater,
+  MessageCircle,
+  Sparkles,
+  Truck,
+  WashingMachine,
+  Waves,
+  Wind,
+} from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { BlockTitle, PageShell, TextSection, TileGrid, type TileItem } from '@/components/ecozynth/blocks'
-import { DummyForm } from '@/components/ecozynth/forms/DummyForm'
-import { ProductGrid } from '@/components/ecozynth/ShopListing'
-import { Card } from '@/components/ecozynth/ui/layout'
-import { getProduct } from '@/demo/data/products'
-import type { Product } from '@/demo/data/types'
+import { PageShell } from '@/components/ecozynth/blocks'
+import { BlockHeading } from '@/components/ecozynth/enquiry/EnquiryBlocks'
+import { AskExpertButton } from '@/components/ecozynth/filter-guide/AskExpertButton'
+import { FilterFinder } from '@/components/ecozynth/filter-guide/FilterFinder'
+import { buttonClasses } from '@/components/ecozynth/ui/Button'
+import { CONTACT } from '@/demo/config'
+import { siteImages } from '@/demo/data/images'
+import { getShopData } from '@/lib/catalog'
 
-export const metadata: Metadata = { title: 'Which Filter Do I Need?' }
+export const metadata: Metadata = {
+  title: 'Which Filter Do I Need?',
+  description:
+    'Answer three quick questions to find the right water softener, conditioner, shower filter or tap filter for your home.',
+}
 
-const byProblem: TileItem[] = [
+const problems = [
   {
-    title: 'Hard water and white scaling',
-    text: 'White marks on taps, tiles and buckets, and soap that does not lather, are signs of hard water. A water softener treats the whole house; for one bathroom or appliance, a point-of-use filter is a lower-cost start.',
-    icon: 'softener',
-    tone: 'aqua',
-    href: '/product/ez-soft-pro-whole-house-softener',
+    icon: Sparkles,
+    title: 'White marks on taps and tiles',
+    text: 'Hard water leaves scale wherever it dries. A softener treats the whole house.',
+    label: 'Water softeners',
+    href: '/aqua?category=automatic-water-softener',
   },
   {
-    title: 'Hair fall and dry skin',
-    text: 'Chlorine in municipal water and hardness in borewell water can leave hair rough and skin dry after a bath. A shower filter treats the water right where you use it and fits most standard shower arms.',
-    icon: 'shower',
-    tone: 'aqua',
-    href: '/product/shower-pure-15',
+    icon: Wind,
+    title: 'Dry hair and skin after bathing',
+    text: 'Chlorine and hardness can leave hair and skin dry. A shower filter helps reduce both where you bathe.',
+    label: 'Shower filters',
+    href: '/aqua?category=shower-head-filter',
   },
   {
-    title: 'Dirt and sediment from the tank',
-    text: 'Sand, rust and silt settle in overhead and sump tanks, especially with tanker or borewell supply. A tank filter at the tank outlet stops sediment before it reaches every tap in the house.',
-    icon: 'tank',
-    tone: 'aqua',
-    href: '/product/tank-guard-1000',
+    icon: WashingMachine,
+    title: 'Scale in geysers and machines',
+    text: 'Scale makes appliances work harder and fail sooner. Treat water at the main line.',
+    label: 'Whole-house conditioners',
+    href: '/aqua?category=independent-house-water-conditioner',
   },
   {
-    title: 'Scaling in appliances',
-    text: 'Hard water builds scale inside washing machines and geysers, which reduces efficiency and shortens their life. An appliance filter on the inlet helps protect them.',
-    icon: 'appliance',
-    tone: 'aqua',
-    href: '/product/wash-guard-washing-machine-filter',
+    icon: GlassWater,
+    title: 'Chlorine taste at the kitchen tap',
+    text: 'A tap filter helps reduce chlorine and sediment at one tap. It is also the lowest-cost place to start.',
+    label: 'Tap filters',
+    href: '/aqua?category=tap-filter',
   },
 ]
 
-export default function FilterGuidePage() {
-  const recommended = ['shower-pure-15', 'ez-soft-pro-whole-house-softener', 'wash-guard-washing-machine-filter']
-    .map(getProduct)
-    .filter((p): p is Product => Boolean(p))
+const sources = [
+  {
+    icon: Waves,
+    title: 'Borewell water',
+    points: [
+      'Often very hard (high calcium and magnesium)',
+      'Causes heavy scaling and stains',
+      'Best fix: a water softener',
+    ],
+  },
+  {
+    icon: Building,
+    title: 'Municipal (BWSSB) water',
+    points: [
+      'Usually less hard, but treated with chlorine',
+      'Chlorine dries hair and skin',
+      'Best fix: a shower filter, plus a conditioner if you also see scale',
+    ],
+  },
+  {
+    icon: Truck,
+    title: 'Tanker water',
+    points: [
+      'Quality can change from one load to the next',
+      'Often hard, and can carry sediment',
+      'Best fix: a water softener. Ask us to check a sample first',
+    ],
+  },
+]
+
+export default async function FilterGuidePage() {
+  const { products } = await getShopData('aqua')
 
   return (
     <PageShell
-      crumbs={[{ label: 'Aqua', href: '/aqua' }, { label: 'Filter guide' }]}
-      description="The right filter depends on your water source and the problem you want to fix. Answer five quick questions and we will suggest products that suit your home."
+      banner={{ image: siteImages.bannerFilterGuide, eyebrow: 'Find your filter in 30 seconds' }}
+      description="Answer three quick questions about your water. We suggest the right product for your home."
       title="Which filter do I need?"
     >
-      <Card className="p-4 sm:p-6">
-        <DummyForm
-          fields={[
-            { name: 'property', label: '1. Property type', type: 'radio', required: true, options: ['Apartment', 'Independent house', 'Villa', 'Office'] },
-            { name: 'source', label: '2. Water source', type: 'radio', required: true, options: ['Borewell', 'Municipal', 'Tanker', 'Mixed'] },
-            { name: 'problem', label: '3. Main problem', type: 'radio', required: true, options: ['Hair fall / dry skin', 'Scaling', 'Bad taste', 'Not sure'] },
-            { name: 'where', label: '4. Where do you need it?', type: 'radio', required: true, options: ['Whole house', 'Bathroom', 'Kitchen', 'Appliances'] },
-            { name: 'budget', label: '5. Budget', type: 'radio', required: true, options: ['Under ₹2,000', '₹2,000–₹10,000', '₹10,000–₹25,000', 'Above ₹25,000'] },
-          ]}
-          submitLabel="Show my recommendation"
-          successText="Based on your answers, here are the products we suggest. If you are still unsure, a water test will tell you exactly what is in your water."
-          successTitle="Your recommendation is ready"
-        />
-      </Card>
-      <BlockTitle>Recommended for you (example)</BlockTitle>
-      <ProductGrid products={recommended} />
-      <BlockTitle>Choose by problem</BlockTitle>
-      <TileGrid columns={2} items={byProblem} />
-      <TextSection
-        paragraphs={[
-          'Borewell water usually comes from underground and is often high in hardness (calcium and magnesium) and dissolved salts. This is what causes heavy scaling, so a water softener or anti-scale filter is usually the most useful choice.',
-          'Municipal water is treated with chlorine to make it safe to supply. It is often less hard than borewell water, but the chlorine can dry out hair and skin, so a shower filter is a good first step.',
-          'Tanker or mixed supply can change from week to week and often carries sediment. A tank filter plus a point-of-use filter covers most homes. If you are not sure what your water contains, a simple TDS and hardness test is the best place to start.',
-        ]}
-        title="Borewell or municipal water?"
-      />
-      <p className="mt-6 text-muted">
-        Not sure?{' '}
-        <Link className="text-brand-green-dark underline" href="/water-test">
-          Book a free water test
-        </Link>
-      </p>
+      <div className="flex flex-col gap-16 sm:gap-20">
+        <FilterFinder products={products} />
+
+        <section>
+          <BlockHeading label="Know your problem?" title="Choose by problem" />
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {problems.map(({ icon: Icon, title, text, label, href }) => (
+              <li
+                className="group relative flex flex-col rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:shadow-md"
+                key={title}
+              >
+                <span className="inline-flex size-12 items-center justify-center rounded-xl bg-aqua-50 text-aqua-ink">
+                  <Icon aria-hidden className="size-6" />
+                </span>
+                <h3 className="mt-4 font-semibold">{title}</h3>
+                <p className="mt-1 text-sm text-muted">{text}</p>
+                <Link
+                  className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-aqua-ink after:absolute after:inset-0"
+                  href={href}
+                >
+                  {label}
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 transition-transform group-hover:translate-x-1"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <BlockHeading label="Good to know" title="Borewell, municipal or tanker water?" />
+          <div className="grid gap-4 md:grid-cols-3">
+            {sources.map(({ icon: Icon, title, points }) => (
+              <div className="rounded-2xl border border-line bg-surface p-6" key={title}>
+                <h3 className="flex items-center gap-3 text-lg font-semibold">
+                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-aqua-50 text-aqua-ink">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  {title}
+                </h3>
+                <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-sm text-muted marker:text-aqua">
+                  {points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-5 rounded-[var(--radius-card)] border border-line bg-surface-alt p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-2xl font-semibold">Still not sure?</h2>
+            <p className="mt-1 max-w-xl text-muted">
+              WhatsApp us a photo of your tap, tiles or water tank. Our water expert will tell you
+              what will work for your home.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              className={buttonClasses()}
+              href={`${CONTACT.whatsappHref}?text=${encodeURIComponent('Hi Ecozynth, I am not sure which filter I need. Here is a photo of my water problem.')}`}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <MessageCircle aria-hidden className="size-4" />
+              WhatsApp a photo
+            </a>
+            <AskExpertButton />
+          </div>
+        </section>
+      </div>
     </PageShell>
   )
 }

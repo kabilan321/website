@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
-import { Breadcrumbs } from '@/components/ecozynth/Breadcrumbs'
 import { Logo } from '@/components/ecozynth/Logo'
 import { Placeholder } from '@/components/ecozynth/Placeholder'
 import { ProductCard } from '@/components/ecozynth/ProductCard'
-import { FieldStates, FormShowcase, InteractiveShowcase } from '@/components/ecozynth/styleguide/Showcases'
+import {
+  FieldStates,
+  FormShowcase,
+  InteractiveShowcase,
+} from '@/components/ecozynth/styleguide/Showcases'
 import { Swatch } from '@/components/ecozynth/styleguide/Swatch'
 import { Badge } from '@/components/ecozynth/ui/Badge'
 import { Button } from '@/components/ecozynth/ui/Button'
@@ -76,8 +79,7 @@ export default function StyleGuidePage() {
 
   return (
     <>
-      <Breadcrumbs items={[{ label: 'Colour palette' }]} />
-      <Container className="pb-16">
+      <Container className="pt-8 pb-16 sm:pt-12">
         <PageHeader
           description="Colours, fonts and building blocks used across the demo. Approve the palette here before the visual design pass."
           title="Colour palette & style guide"
@@ -89,7 +91,12 @@ export default function StyleGuidePage() {
               <div className="flex flex-col items-start gap-2" key={size}>
                 <Logo link={false} size={size} />
                 <span className="text-sm text-muted">
-                  {size} · {size === 'sm' ? '32px (mobile header)' : size === 'md' ? '40px (desktop header)' : '48px (footer, login)'}
+                  {size} ·{' '}
+                  {size === 'sm'
+                    ? '32px (mobile header)'
+                    : size === 'md'
+                      ? '40px (desktop header)'
+                      : '48px (footer, login)'}
                 </span>
               </div>
             ))}
@@ -114,16 +121,20 @@ export default function StyleGuidePage() {
 
         <Block id="type" title="Typography">
           <div className="space-y-4">
-            <p className="text-sm text-muted">Headings: Poppins 500/600/700 · Body: Inter 400/500/600</p>
+            <p className="text-sm text-muted">
+              Headings: Inter Tight 500/600/700 · Body: Manrope 400/500/600/700
+            </p>
             <h1 className="text-3xl font-bold sm:text-4xl">H1 · Clean water, clean energy</h1>
             <h2 className="text-2xl font-semibold sm:text-3xl">H2 · Shop by category</h2>
             <h3 className="text-xl font-semibold">H3 · Why Ecozynth</h3>
             <h4 className="text-lg font-medium">H4 · Specifications</h4>
             <p className="max-w-2xl">
-              Body · Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut
-              labore et dolore magna aliqua.
+              Body · Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+              incididunt ut labore et dolore magna aliqua.
             </p>
-            <p className="text-sm text-muted">Small · Inclusive of all taxes. Free shipping above ₹999.</p>
+            <p className="text-sm text-muted">
+              Small · Inclusive of all taxes. Free shipping above ₹999.
+            </p>
           </div>
         </Block>
 
@@ -167,7 +178,8 @@ export default function StyleGuidePage() {
           <Card className="mt-8 p-4 sm:p-6">
             <h3 className="mb-1 text-base font-semibold">Live form (all field types)</h3>
             <p className="mb-6 text-sm text-muted">
-              Validates on blur and on submit, focuses the first invalid field, then simulates sending.
+              Validates on blur and on submit, focuses the first invalid field, then simulates
+              sending.
             </p>
             <FormShowcase />
           </Card>

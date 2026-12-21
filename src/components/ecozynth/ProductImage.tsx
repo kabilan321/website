@@ -36,7 +36,15 @@ export const ProductImage = ({
         className,
       )}
     >
-      <Image alt={alt} className="object-contain" fill priority={priority} quality={90} sizes={sizes} src={src} />
+      <Image
+        alt={alt}
+        className="object-contain"
+        fill
+        priority={priority}
+        quality={priority ? 90 : 75}
+        sizes={sizes}
+        src={src}
+      />
     </div>
   ) : (
     <Placeholder className={className} icon={icon} label={placeholderLabel} tone={division} />

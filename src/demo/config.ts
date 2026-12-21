@@ -22,10 +22,12 @@ export const EXPRESS_SHIPPING_FEE = 149
 export const COD_MAX_ORDER_TOTAL = 20000
 
 /** Coupon codes. PLACEHOLDER: ECO10 = 10% off Aqua items only. */
-export const COUPONS: Record<string, { percentOff: number; appliesTo: 'aqua' | 'solar' | 'all'; label: string }> =
-  {
-    ECO10: { percentOff: 10, appliesTo: 'aqua', label: '10% off Aqua products' },
-  }
+export const COUPONS: Record<
+  string,
+  { percentOff: number; appliesTo: 'aqua' | 'solar' | 'all'; label: string }
+> = {
+  ECO10: { percentOff: 10, appliesTo: 'aqua', label: '10% off Aqua products' },
+}
 
 /** Products per page on shop listings ("Load more" adds this many). */
 export const SHOP_PAGE_SIZE = 12
@@ -53,7 +55,7 @@ export const OTP_RESEND_SECONDS = 30
 /* EMI estimate (solar product pages)                                  */
 /* ------------------------------------------------------------------ */
 
-/** Annual interest rate used for the EMI estimate. PLACEHOLDER. */
+/** NOT SHOWN on the site until real EMI terms are confirmed (see EMI_NOTE). Annual interest rate. PLACEHOLDER. */
 export const EMI_ANNUAL_RATE_PERCENT = 12
 
 export const EMI_TENURES_MONTHS = [12, 24, 36] as const
@@ -139,7 +141,11 @@ export type SolarEstimate = {
 }
 
 /** Residential subsidy for a system size (PLACEHOLDER slabs above). */
-export const estimateSubsidy = (systemKw: number, propertyType: PropertyType, v: SolarValues = SOLAR): number => {
+export const estimateSubsidy = (
+  systemKw: number,
+  propertyType: PropertyType,
+  v: SolarValues = SOLAR,
+): number => {
   if (propertyType !== 'home') return 0
   const { perKwFirstTwo, thirdKw, cap } = v.SUBSIDY
   const firstTwo = Math.min(systemKw, 2) * perKwFirstTwo
@@ -206,6 +212,27 @@ export const COMPANY = {
   tagline: 'Reliable solar. Responsible future.',
 } as const
 
+/** How fast we promise to call back after any form, quote or chat request. Change it here only. */
+export const CALLBACK_TIME = 'within 24 hours'
+
+/** Shown wherever payment by instalments comes up, until real EMI terms are confirmed. */
+export const EMI_NOTE = 'Easy EMI options available. Ask us.'
+
+/**
+ * Social profile links. Empty = the icon is hidden (no dead links).
+ * PLACEHOLDER: add the real profile URLs.
+ */
+export const SOCIAL_LINKS = {
+  facebook: '',
+  instagram: '',
+  youtube: '',
+  linkedin: '',
+  x: '',
+} as const
+
+/** Public address of the live website, used for share links. */
+export const SITE_URL = 'https://www.ecozynth.com'
+
 /** All sales/support numbers. The first one is the main number. */
 export const PHONES = [
   { display: '+91 82969 70769', href: 'tel:+918296970769' },
@@ -225,3 +252,16 @@ export const CONTACT = {
   /** PLACEHOLDER: confirm office hours. */
   hours: 'Mon–Sat, 9:30 am – 6:30 pm',
 } as const
+
+/**
+ * PREVIEW ONLY: show 6 Aqua + 6 Solar sample products (src/demo/data/preview-products.ts)
+ * while the admin has no products in that division. Website only, nothing is saved in the admin.
+ * Set to false (and delete the file + public/images/demo-products/) before launch.
+ */
+export const SHOW_PREVIEW_PRODUCTS = true
+
+/**
+ * Shown with every price or saving worked out from the placeholder values above (cost per watt,
+ * tariff, subsidy): the after-subsidy price, the blog price table and calculator results.
+ */
+export const ESTIMATE_NOTE = '*Subject to site survey and subsidy eligibility'

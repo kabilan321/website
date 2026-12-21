@@ -2,9 +2,12 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { AddToCartButton } from '@/components/ecozynth/AddToCartButton'
-import { Breadcrumbs } from '@/components/ecozynth/Breadcrumbs'
 import { enquiryHref, StockStatus } from '@/components/ecozynth/ProductCard'
-import { ProductImage } from '@/components/ecozynth/ProductImage'
+import { BookSurveyButton } from '@/components/ecozynth/leads/BookSurveyButton'
+import { PincodeCheck } from '@/components/ecozynth/product/PincodeCheck'
+import { ProductGallery } from '@/components/ecozynth/product/ProductGallery'
+import { TrustRow } from '@/components/ecozynth/product/TrustRow'
+import { afterSubsidy, kitKw, needsSiteSurvey } from '@/components/ecozynth/solar-kit'
 import { ProductGrid } from '@/components/ecozynth/ShopListing'
 import { Accordion } from '@/components/ecozynth/ui/Accordion'
 import { DivisionBadge } from '@/components/ecozynth/ui/Badge'
@@ -13,10 +16,12 @@ import { Card, Container } from '@/components/ecozynth/ui/layout'
 import { Price } from '@/components/ecozynth/ui/Price'
 import { Rating } from '@/components/ecozynth/ui/Rating'
 import { getCategory } from '@/demo/data/categories'
-import { getProductsByDivision } from '@/demo/data/products'
 import type { Product } from '@/demo/data/types'
-import { formatDate } from '@/demo/format'
+import { EMI_NOTE } from '@/demo/config'
+import { formatDate, formatINR } from '@/demo/format'
 import { getShopData, getShopProduct } from '@/lib/catalog'
+import { getSolarValues } from '@/lib/solar-settings'
+import { EstimateNote } from '@/components/ecozynth/ui/EstimateNote'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -44,8 +49,21 @@ const specRows = (product: Product): [string, string][] => {
       ]
 }
 
-const IMAGE_SIZES_MAIN = '(min-width: 1024px) 50vw, 100vw'
-const IMAGE_SIZES_THUMB = '(min-width: 1024px) 12vw, 25vw'
+/** Installation tab text for demo products. */
+const installationText = (product: Product, survey: boolean) =>
+  product.division === 'solar'
+    ? survey
+      ? [
+          'Installed by the Ecozynth team after a free site survey. Our engineer checks your roof, shade and wiring, and you get the final design and price before any work starts.',
+          'We handle the BESCOM net-metering application and, for homes, help with the PM Surya Ghar subsidy paperwork.',
+        ]
+      : [
+          'This part is usually fitted as part of a solar installation. Ask us if you need our team to fit it on your existing system.',
+        ]
+    : [
+        'Shower and tap filters fit in minutes without tools. Each comes with simple fitting instructions.',
+        'Water softeners and whole-house conditioners are installed by our technician on request. Book a visit on the Aqua service page.',
+      ]
 
 export default async function ProductPage({ params }: Props) {
   const product = await getShopProduct((await params).slug)
@@ -53,16 +71,13 @@ export default async function ProductPage({ params }: Props) {
 
   const fromMedusa = product.source === 'medusa'
   const category = getCategory(product.category)
-  const categoryName = product.categoryName ?? category?.name
   // Related products from the same source as this product
-  const divisionProducts = fromMedusa
-    ? (await getShopData(product.division)).products
-    : getProductsByDivision(product.division)
+  const divisionProducts = (await getShopData(product.division)).products
   const related = divisionProducts.filter((p) => p.id !== product.id).slice(0, 4)
 
   const images = product.images ?? []
-  // Demo products show 4 placeholder thumbnails; Medusa products their other photos
-  const thumbnails: (string | undefined)[] = fromMedusa ? images.slice(1, 5) : [undefined, undefined, undefined, undefined]
+  const survey = needsSiteSurvey(product)
+  const subsidy = survey ? afterSubsidy(product, await getSolarValues()) : null
   const specs = specRows(product)
   const description = product.description
 
@@ -86,8 +101,8 @@ export default async function ProductPage({ params }: Props) {
             <table className="w-full text-sm">
               <tbody>
                 {specs.map(([k, v]) => (
-                  <tr className="border-b border-line last:border-0" key={k}>
-                    <th className="py-2 pr-4 text-left font-medium text-ink" scope="row">
+                  <tr className="border-b border-line align-top last:border-0" key={k}>
+                    <th className="w-2/5 py-2 pr-4 text-left font-medium text-ink" scope="row">
                       {k}
                     </th>
                     <td className="py-2">{v}</td>
@@ -100,7 +115,15 @@ export default async function ProductPage({ params }: Props) {
       : null,
     fromMedusa
       ? null
-      : { id: 'install', title: 'Installation', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.' },
+      : {
+          id: 'install',
+          title: 'Installation',
+          content: installationText(product, survey).map((p) => (
+            <p className="mt-2" key={p}>
+              {p}
+            </p>
+          )),
+        },
     product.faqs.length
       ? {
           id: 'faq',
@@ -117,12 +140,16 @@ export default async function ProductPage({ params }: Props) {
 
   const priceBlock = (size: 'sm' | 'lg') =>
     product.priceOnRequest ? (
-      <p className={size === 'lg' ? 'text-2xl font-semibold text-ink' : 'font-semibold text-ink'}>Price on request</p>
+      <p className={size === 'lg' ? 'text-2xl font-semibold text-ink' : 'font-semibold text-ink'}>
+        Price on request
+      </p>
     ) : (
       <Price mrp={size === 'lg' ? product.mrp : undefined} price={product.price} size={size} />
     )
 
-  const buyButton = product.priceOnRequest ? (
+  const buyButton = survey ? (
+    <BookSurveyButton kw={kitKw(product) ?? undefined} size="lg" />
+  ) : product.priceOnRequest ? (
     <ButtonLink href={enquiryHref(product)} size="lg">
       Get a quote
     </ButtonLink>
@@ -132,49 +159,25 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <Breadcrumbs
-        items={[
-          { label: product.division === 'aqua' ? 'Aqua' : 'Solar', href: `/${product.division}` },
-          ...(categoryName
-            ? [{ label: categoryName, href: `/${product.division}?category=${product.category}` }]
-            : []),
-          { label: product.name },
-        ]}
-      />
-      <Container className="pb-28 lg:pb-16">
-        <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+      <Container className="pt-6 pb-28 sm:pt-8 lg:pb-16">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:gap-10">
           {/* Gallery */}
           <div>
-            <ProductImage
-              alt={product.name}
+            <ProductGallery
               division={product.division}
               icon={category?.icon}
-              placeholderLabel="Main product image"
-              priority
-              sizes={IMAGE_SIZES_MAIN}
-              src={images[0]}
+              images={images}
+              name={product.name}
             />
-            {thumbnails.length ? (
-              <div className="mt-3 grid grid-cols-4 gap-2">
-                {thumbnails.map((src, n) => (
-                  <ProductImage
-                    alt={`${product.name}, photo ${n + 2}`}
-                    division={product.division}
-                    icon={category?.icon}
-                    key={src ?? n}
-                    sizes={IMAGE_SIZES_THUMB}
-                    src={src}
-                  />
-                ))}
-              </div>
-            ) : null}
           </div>
 
           {/* Info */}
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-2">
               <DivisionBadge division={product.division} />
-              {product.badge ? <span className="text-sm font-medium text-brand-green-dark">{product.badge}</span> : null}
+              {product.badge ? (
+                <span className="text-sm font-medium text-brand-green-dark">{product.badge}</span>
+              ) : null}
             </div>
             <h1 className="text-2xl font-semibold sm:text-3xl">{product.name}</h1>
             {product.reviewCount > 0 ? (
@@ -183,25 +186,42 @@ export default async function ProductPage({ params }: Props) {
               </a>
             ) : null}
             {priceBlock('lg')}
-            {product.priceOnRequest ? null : <p className="-mt-2 text-xs text-muted">Inclusive of all taxes</p>}
-            <StockStatus stock={product.stock} />
-            {product.shortDescription ? (
-              <p className="whitespace-pre-line text-muted">
-                {fromMedusa
-                  ? product.shortDescription
-                  : `${product.shortDescription} Lorem ipsum dolor sit amet, consectetur adipiscing elit.`}
+            {product.priceOnRequest ? null : (
+              <p className="-mt-2 text-xs text-muted">Inclusive of all taxes</p>
+            )}
+            {subsidy ? (
+              <div className="-mt-1 rounded-[var(--radius-ui)] bg-brand-green-light px-3 py-2 text-sm text-ink">
+                <p>
+                  About <strong>{formatINR(subsidy.net)}*</strong> after the{' '}
+                  {formatINR(subsidy.subsidy)} PM Surya Ghar subsidy for homes.
+                </p>
+                <EstimateNote className="mt-1" />
+                <p className="mt-1">{EMI_NOTE}</p>
+              </div>
+            ) : survey ? (
+              <p className="-mt-1 text-sm text-muted">{EMI_NOTE}</p>
+            ) : null}
+            {survey ? (
+              <p className="text-sm text-muted">
+                Indicative price. Your final price comes after a free site survey.
               </p>
+            ) : (
+              <StockStatus stock={product.stock} />
+            )}
+            {product.shortDescription ? (
+              <p className="whitespace-pre-line text-muted">{product.shortDescription}</p>
             ) : null}
             <div className="flex flex-wrap gap-3">
               {buyButton}
-              {product.division === 'solar' && !product.priceOnRequest ? (
-                <ButtonLink href={`/solar-quote?product=${product.slug}`} size="lg" variant="outline">
-                  Get a quote
+              {survey ? (
+                <ButtonLink href="/#savings-calculator" size="lg" variant="outline">
+                  Check your savings
                 </ButtonLink>
               ) : null}
             </div>
+            {product.division === 'aqua' && !product.priceOnRequest ? <PincodeCheck /> : null}
             {product.division === 'solar' && product.whatsIncluded.length ? (
-              <Card className="bg-solar-50 p-4">
+              <Card className="bg-surface-alt p-4">
                 <h2 className="font-semibold">What’s included</h2>
                 <ul className="mt-2 list-disc pl-5 text-sm text-muted">
                   {product.whatsIncluded.map((line) => (
@@ -210,6 +230,7 @@ export default async function ProductPage({ params }: Props) {
                 </ul>
               </Card>
             ) : null}
+            <TrustRow system={survey} />
           </div>
         </div>
 
@@ -252,7 +273,9 @@ export default async function ProductPage({ params }: Props) {
       {/* Mobile sticky bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 lg:hidden">
         {priceBlock('sm')}
-        {product.priceOnRequest ? (
+        {survey ? (
+          <BookSurveyButton kw={kitKw(product) ?? undefined} />
+        ) : product.priceOnRequest ? (
           <ButtonLink href={enquiryHref(product)}>Get a quote</ButtonLink>
         ) : (
           <AddToCartButton product={product} />

@@ -1,16 +1,24 @@
+import {
+  LayoutDashboard,
+  MapPin,
+  Package,
+  ShieldCheck,
+  UserRound,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { Breadcrumbs } from './Breadcrumbs'
 import { Container } from './ui/layout'
 
-const accountNav = [
-  { label: 'Overview', href: '/account' },
-  { label: 'Orders', href: '/account/orders' },
-  { label: 'Addresses', href: '/account/addresses' },
-  { label: 'Warranties', href: '/account/warranties' },
-  { label: 'Service requests', href: '/account/service-requests' },
-  { label: 'Profile', href: '/account/profile' },
+export const accountNav: { label: string; href: string; icon: LucideIcon }[] = [
+  { label: 'Overview', href: '/account', icon: LayoutDashboard },
+  { label: 'Orders', href: '/account/orders', icon: Package },
+  { label: 'Addresses', href: '/account/addresses', icon: MapPin },
+  { label: 'Warranties', href: '/account/warranties', icon: ShieldCheck },
+  { label: 'Service requests', href: '/account/service-requests', icon: Wrench },
+  { label: 'Profile', href: '/account/profile', icon: UserRound },
 ]
 
 /** Account frame: sidebar on desktop, horizontal scrollable tabs on mobile. */
@@ -18,19 +26,14 @@ export const AccountShell = ({
   title,
   current,
   children,
-  crumbs = [],
 }: {
   title: string
   /** href of the active nav item */
   current: string
   children: ReactNode
-  crumbs?: { label: string; href?: string }[]
 }) => (
   <>
-    <Breadcrumbs
-      items={[{ label: 'My account', href: '/account' }, ...(current === '/account' ? [] : crumbs.length ? crumbs : [{ label: title }])]}
-    />
-    <Container className="pb-16">
+    <Container className="pt-8 pb-16 sm:pt-12">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Account">
           <ul className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:gap-1 lg:px-0">
@@ -41,13 +44,17 @@ export const AccountShell = ({
                   <Link
                     aria-current={active ? 'page' : undefined}
                     className={
-                      'flex min-h-11 items-center rounded-[var(--radius-ui)] px-3 text-sm font-medium whitespace-nowrap ' +
+                      'flex min-h-11 items-center gap-2.5 rounded-[var(--radius-ui)] px-3 text-sm font-medium whitespace-nowrap ' +
                       (active
                         ? 'bg-brand-green-light text-brand-green-dark'
                         : 'border border-line text-ink hover:bg-surface-hover lg:border-0')
                     }
                     href={item.href}
                   >
+                    <item.icon
+                      aria-hidden
+                      className={'size-4 ' + (active ? 'text-brand-green-dark' : 'text-ink/50')}
+                    />
                     {item.label}
                   </Link>
                 </li>

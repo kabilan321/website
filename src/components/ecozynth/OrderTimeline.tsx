@@ -23,7 +23,9 @@ export const OrderTimeline = ({ order }: { order: Order }) => (
           <span
             className={cn(
               'mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border',
-              done ? 'border-success bg-success text-surface' : 'border-line text-muted',
+              done
+                ? 'border-brand-green-dark bg-brand-green-dark text-surface'
+                : 'border-line text-muted',
             )}
           >
             {done ? <Check aria-hidden className="size-4" /> : null}

@@ -5,7 +5,7 @@ import type { SiteImage } from '@/demo/data/images'
 import type { Division, IconName } from '@/demo/data/types'
 import { loremParagraphs } from '@/demo/data/lorem'
 
-import { Breadcrumbs, type Crumb } from './Breadcrumbs'
+import { PageBanner, type PageBannerProps } from './PageBanner'
 import { Icon } from './icons'
 import { Placeholder } from './Placeholder'
 import { ResponsiveImage } from './ResponsiveImage'
@@ -17,28 +17,37 @@ import { Card, Container, PageHeader } from './ui/layout'
  * structure is easy to review now and easy to restyle in the design pass.
  */
 
-/** Breadcrumbs + title + content, the standard inner-page frame. */
+/** Title + content, the standard inner-page frame. */
 export const PageShell = ({
-  crumbs,
   title,
   description,
+  banner,
+  plain = false,
   children,
   className,
 }: {
-  crumbs: Crumb[]
   title: string
   description?: string
+  /** Photo and label for the page-top banner. Every content page gets the banner; the photo is optional. */
+  banner?: Pick<PageBannerProps, 'image' | 'eyebrow' | 'imagePosition'>
+  /** Shop and checkout pages: a simple title instead of the banner, so products come first. */
+  plain?: boolean
   children: ReactNode
   className?: string
-}) => (
-  <>
-    <Breadcrumbs items={crumbs} />
-    <Container className={cn('pb-16', className)}>
-      <PageHeader description={description} title={title} />
-      {children}
-    </Container>
-  </>
-)
+}) =>
+  !plain ? (
+    <>
+      <PageBanner description={description} title={title} {...banner} />
+      <Container className={cn('pt-10 pb-16 sm:pt-14', className)}>{children}</Container>
+    </>
+  ) : (
+    <>
+      <Container className={cn('pt-8 pb-16 sm:pt-12', className)}>
+        <PageHeader description={description} title={title} />
+        {children}
+      </Container>
+    </>
+  )
 
 /** Heading + lorem paragraphs, optionally with a placeholder image beside it. */
 export const LoremSection = ({
@@ -60,7 +69,9 @@ export const LoremSection = ({
   return (
     <section className={cn('py-6', image && 'grid items-center gap-6 md:grid-cols-2')} id={id}>
       <div>
-        <Heading className={cn('font-semibold', level === 'h2' ? 'text-xl sm:text-2xl' : 'text-lg')}>
+        <Heading
+          className={cn('font-semibold', level === 'h2' ? 'text-xl sm:text-2xl' : 'text-lg')}
+        >
           {title}
         </Heading>
         {loremParagraphs(paragraphs).map((text, i) => (
@@ -96,9 +107,14 @@ export const TextSection = ({
 }) => {
   const Heading = level
   return (
-    <section className={cn('py-6', (photo || image) && 'grid items-center gap-6 md:grid-cols-2')} id={id}>
-      <div>
-        <Heading className={cn('font-semibold', level === 'h2' ? 'text-xl sm:text-2xl' : 'text-lg')}>
+    <section
+      className={cn('py-6', (photo || image) && 'grid items-center gap-6 md:grid-cols-2')}
+      id={id}
+    >
+      <div className={cn(!(photo || image) && 'max-w-3xl')}>
+        <Heading
+          className={cn('font-semibold', level === 'h2' ? 'text-xl sm:text-2xl' : 'text-lg')}
+        >
           {title}
         </Heading>
         {paragraphs.map((text) => (
@@ -153,10 +169,22 @@ export const TileGrid = ({
           {withImage ? (
             item.image ? (
               <div className="aspect-video overflow-hidden">
-                <ResponsiveImage image={item.image} sizes={columns === 2 ? '(min-width: 640px) 50vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} />
+                <ResponsiveImage
+                  image={item.image}
+                  sizes={
+                    columns === 2
+                      ? '(min-width: 640px) 50vw, 100vw'
+                      : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
+                  }
+                />
               </div>
             ) : (
-              <Placeholder aspect="video" className="rounded-none" icon={item.icon} tone={item.tone} />
+              <Placeholder
+                aspect="video"
+                className="rounded-none"
+                icon={item.icon}
+                tone={item.tone}
+              />
             )
           ) : null}
           <div className="flex flex-1 flex-col gap-2 p-4">
@@ -164,7 +192,11 @@ export const TileGrid = ({
               <span
                 className={cn(
                   'inline-flex size-10 items-center justify-center rounded-[var(--radius-ui)]',
-                  item.tone === 'aqua' ? 'bg-aqua-50 text-aqua' : item.tone === 'solar' ? 'bg-solar-50 text-solar' : 'bg-brand-green-light text-brand-green-dark',
+                  item.tone === 'aqua'
+                    ? 'bg-aqua-50 text-aqua'
+                    : item.tone === 'solar'
+                      ? 'bg-solar-50 text-solar'
+                      : 'bg-brand-green-light text-brand-green-dark',
                 )}
               >
                 <Icon className="size-5" name={item.icon} />
@@ -180,7 +212,9 @@ export const TileGrid = ({
         <li key={item.title}>
           {item.href ? (
             <Link className="block h-full" href={item.href}>
-              <Card className="flex h-full flex-col overflow-hidden transition-colors hover:border-brand-slate">{body}</Card>
+              <Card className="flex h-full flex-col overflow-hidden transition-colors hover:border-brand-slate">
+                {body}
+              </Card>
             </Link>
           ) : (
             <Card className="flex h-full flex-col overflow-hidden">{body}</Card>
@@ -191,22 +225,65 @@ export const TileGrid = ({
   </ul>
 )
 
-export type StepItem = string | { title: string; text?: string }
+export type StepItem =
+  | string
+  | {
+      title: string
+      text?: string
+      /** Small label on the right of the number, e.g. "Ecozynth does this". */
+      tag?: string
+      /** Grey number: a step someone else does (e.g. the government). */
+      muted?: boolean
+    }
 
-/** Numbered steps ("How it works"). A step is a title, or a title with a short explanation. */
-export const Steps = ({ steps }: { steps: StepItem[] }) => (
-  <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+const stepColumns = {
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+} as const
+
+/** The one "How it works" style used across the site: numbered cards in a grid. */
+export const Steps = ({
+  steps,
+  columns = 4,
+}: {
+  steps: StepItem[]
+  columns?: keyof typeof stepColumns
+}) => (
+  <ol className={cn('grid gap-4', stepColumns[columns])}>
     {steps.map((step, i) => {
-      const { title, text } = typeof step === 'string' ? { title: step, text: undefined } : step
+      const { title, text, tag, muted } = typeof step === 'string' ? { title: step } : step
       return (
-        <li key={title}>
-          <Card className="h-full p-4">
-            <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand-green-dark text-sm font-semibold text-surface">
+        <li
+          className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-5"
+          key={title}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <span
+              className={cn(
+                'inline-flex size-9 items-center justify-center rounded-full font-heading text-sm font-semibold',
+                muted
+                  ? 'bg-surface-alt text-muted ring-1 ring-line'
+                  : 'bg-brand-green-dark text-surface',
+              )}
+            >
               {i + 1}
             </span>
-            <h3 className="mt-3 font-semibold">{title}</h3>
-            {text ? <p className="mt-1 text-sm text-muted">{text}</p> : null}
-          </Card>
+            {tag ? (
+              <span
+                className={cn(
+                  'rounded-md px-2 py-0.5 text-xs font-semibold',
+                  muted
+                    ? 'bg-surface-alt text-muted'
+                    : 'bg-brand-green-light text-brand-green-dark',
+                )}
+              >
+                {tag}
+              </span>
+            ) : null}
+          </div>
+          <h3 className="mt-4 font-semibold">{title}</h3>
+          {text ? <p className="mt-1 text-sm text-muted">{text}</p> : null}
         </li>
       )
     })}
@@ -246,5 +323,7 @@ export const BlockTitle = ({ children, id }: { children: ReactNode; id?: string 
 
 /** Yellow-free info note (placeholder disclaimers etc.). */
 export const Note = ({ children }: { children: ReactNode }) => (
-  <p className="mb-6 rounded-[var(--radius-ui)] border border-line bg-surface-alt p-3 text-sm text-muted">{children}</p>
+  <p className="mb-6 rounded-[var(--radius-ui)] border border-line bg-surface-alt p-3 text-sm text-muted">
+    {children}
+  </p>
 )

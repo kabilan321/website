@@ -11,9 +11,10 @@ const NEXT_PUBLIC_SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://loc
 
 // Product photos uploaded in the Medusa admin (Cloudflare R2). Set
 // NEXT_PUBLIC_MEDIA_HOST (hostname only) when a custom media domain is added.
-const MEDIA_HOSTS = ['pub-cc3f8d05a0054951b28444b20d0dff6c.r2.dev', process.env.NEXT_PUBLIC_MEDIA_HOST].filter(
-  (host): host is string => Boolean(host),
-)
+const MEDIA_HOSTS = [
+  'pub-cc3f8d05a0054951b28444b20d0dff6c.r2.dev',
+  process.env.NEXT_PUBLIC_MEDIA_HOST,
+].filter((host): host is string => Boolean(host))
 
 const nextConfig: NextConfig = {
   // Temporarily required on Windows until Next.js fixes Turbopack Sass resolution.
@@ -26,12 +27,24 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      // PREVIEW ONLY: sample product photos (public/images/demo-products)
+      {
+        pathname: '/images/demo-products/**',
+      },
+      // PREVIEW ONLY: stock photos for the sample reviews (public/images/testimonials)
+      {
+        pathname: '/images/testimonials/**',
+      },
       // Ecozynth brand assets in public/brand (admin logos, storefront logo)
       {
         pathname: '/brand/**',
       },
+      // Home hero slides (public/hero)
+      {
+        pathname: '/hero/**',
+      },
     ],
-    qualities: [90, 100],
+    qualities: [75, 90, 100],
     remotePatterns: [
       ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
         const url = new URL(item)
@@ -42,6 +55,8 @@ const nextConfig: NextConfig = {
         }
       }),
       ...MEDIA_HOSTS.map((hostname) => ({ hostname, protocol: 'https' as const })),
+      // Thumbnails of the installation clips hosted on Wistia
+      { hostname: 'embed-ssl.wistia.com', protocol: 'https' as const, pathname: '/deliveries/**' },
     ],
   },
   reactStrictMode: true,

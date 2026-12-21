@@ -1,71 +1,124 @@
+import { ArrowRight, ClipboardList, PhoneCall, ShieldCheck } from 'lucide-react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
-import { BlockTitle, PageShell } from '@/components/ecozynth/blocks'
-import { DummyForm } from '@/components/ecozynth/forms/DummyForm'
-import { Card } from '@/components/ecozynth/ui/layout'
-import { products } from '@/demo/data/products'
-import { formatINR } from '@/demo/format'
+import { PageShell } from '@/components/ecozynth/blocks'
+import { ResponsiveImage } from '@/components/ecozynth/ResponsiveImage'
+import { Badge } from '@/components/ecozynth/ui/Badge'
+import { CONTACT } from '@/demo/config'
+import { siteImages } from '@/demo/data/images'
 
 export const metadata: Metadata = { title: 'Service / AMC Request' }
 
-const plans = [
-  { name: 'Basic AMC', price: 1499, text: '1 service visit a year with cleaning and a full performance check.' },
-  { name: 'Standard AMC', price: 2999, text: '2 service visits a year plus one replacement cartridge.' },
-  { name: 'Premium AMC', price: 4999, text: '4 service visits a year, all replacement parts and priority support.' },
+const options = [
+  {
+    href: '/aqua-service',
+    image: siteImages.serviceCardAqua,
+    label: 'Aqua',
+    tone: 'aqua' as const,
+    title: 'Water softener or filter',
+    text: 'Installation, repair, cartridge replacement and AMC plans.',
+  },
+  {
+    href: '/solar-service',
+    image: siteImages.serviceCardSolar,
+    label: 'Solar',
+    tone: 'solar' as const,
+    title: 'Rooftop solar system',
+    text: 'Panel cleaning, inverter checks, repairs and AMC plans.',
+  },
 ]
 
+/** Entry point for service requests: sends the customer to the Aqua or Solar service page. */
 export default function ServiceRequestPage() {
   return (
     <PageShell
-      crumbs={[{ label: 'Support' }, { label: 'Service request' }]}
-      description="Book an installation, repair, cartridge replacement or solar maintenance visit, or sign up for an AMC plan."
+      description="Choose the product that needs a service visit."
       title="Service / AMC request"
     >
-      <h2 className="mb-2 text-xl font-semibold sm:text-2xl">AMC plans</h2>
-      <p className="mb-4 text-muted">
-        An Annual Maintenance Contract keeps your product working at its best with scheduled visits, cleaning and checks,
-        and priority support whenever you need us.
-      </p>
-      <ul className="grid gap-4 md:grid-cols-3">
-        {plans.map((plan) => (
-          <li key={plan.name}>
-            <Card className="h-full p-4">
-              <h3 className="font-semibold">{plan.name}</h3>
-              <p className="mt-1 text-2xl font-semibold">
-                {formatINR(plan.price)}
-                <span className="text-sm font-normal text-muted"> / year</span>
-              </p>
-              <p className="mt-2 text-sm text-muted">{plan.text}</p>
-            </Card>
+      <ul className="grid gap-6 md:grid-cols-2">
+        {options.map((option) => (
+          <li
+            className="group relative overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+            key={option.href}
+          >
+            <div className="relative aspect-[16/9] overflow-hidden bg-surface-alt">
+              <ResponsiveImage
+                className="transition-transform duration-500 group-hover:scale-105"
+                image={option.image}
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+            </div>
+            <div className="p-6">
+              <Badge tone={option.tone}>{option.label}</Badge>
+              <h2 className="mt-2 text-xl font-semibold sm:text-2xl">
+                <Link
+                  className="after:absolute after:inset-0 focus-visible:outline-none"
+                  href={option.href}
+                >
+                  {option.title}
+                </Link>
+              </h2>
+              <p className="mt-2 text-muted">{option.text}</p>
+              <span className="mt-4 inline-flex items-center gap-2 font-semibold text-brand-green-dark">
+                Book a service
+                <ArrowRight
+                  aria-hidden
+                  className="size-4 transition-transform group-hover:translate-x-1"
+                />
+              </span>
+            </div>
           </li>
         ))}
       </ul>
-      <BlockTitle>Raise a request</BlockTitle>
-      <p className="mb-4 text-muted">
-        Add your order or warranty ID if you have one, and attach a photo of the issue so our technician comes prepared.
-        We will call you to confirm the visit time.
-      </p>
-      <Card className="p-4 sm:p-6">
-        <DummyForm
-          collection="service-requests"
-          fields={[
-            { name: 'type', label: 'Request type', type: 'select', required: true, options: ['Installation', 'Repair', 'AMC', 'Cartridge replacement', 'Solar maintenance'] },
-            { name: 'product', label: 'Product', type: 'select', required: true, options: products.map((p) => p.name) },
-            { name: 'orderId', label: 'Order ID or warranty ID', type: 'text' },
-            { name: 'date', label: 'Preferred date', type: 'date', required: true, check: 'visitDate' },
-            { name: 'issue', label: 'Describe the issue', type: 'textarea', required: true, check: 'longText' },
-            { name: 'photo', label: 'Photo', type: 'file', hint: 'Optional: a photo of the product or the problem' },
-            { name: 'address', label: 'Address', type: 'text', required: true, full: true },
-            { name: 'pincode', label: 'Pincode', type: 'pincode', required: true },
-            { name: 'name', label: 'Full name', type: 'name', required: true },
-            { name: 'phone', label: 'Mobile number', type: 'phone', required: true },
-          ]}
-          referencePrefix="SR"
-          submitLabel="Submit request"
-          successText="Our service team will call you to confirm the visit. You can follow this request under My account > Service requests."
-          successTitle="Service request created"
-        />
-      </Card>
+      <ul className="mt-8 grid gap-3 md:grid-cols-3">
+        <li className="flex gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4">
+          <PhoneCall aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-green-dark" />
+          <div className="text-sm">
+            <p className="font-semibold">Urgent? Call or WhatsApp</p>
+            <p className="mt-1 text-muted">
+              <a className="text-brand-green-dark underline" href={CONTACT.phoneHref}>
+                Call {CONTACT.phoneDisplay}
+              </a>{' '}
+              or{' '}
+              <a
+                className="text-brand-green-dark underline"
+                href={CONTACT.whatsappHref}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                WhatsApp us
+              </a>
+              .
+            </p>
+          </div>
+        </li>
+        <li className="flex gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4">
+          <ClipboardList aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-green-dark" />
+          <div className="text-sm">
+            <p className="font-semibold">Already booked?</p>
+            <p className="mt-1 text-muted">
+              <Link className="text-brand-green-dark underline" href="/account/service-requests">
+                Track a request
+              </Link>{' '}
+              in your account.
+            </p>
+          </div>
+        </li>
+        <li className="flex gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4">
+          <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-green-dark" />
+          <div className="text-sm">
+            <p className="font-semibold">Under warranty?</p>
+            <p className="mt-1 text-muted">
+              Covered repairs are free. See the{' '}
+              <Link className="text-brand-green-dark underline" href="/policies/warranty-policy">
+                warranty policy
+              </Link>
+              .
+            </p>
+          </div>
+        </li>
+      </ul>
     </PageShell>
   )
 }

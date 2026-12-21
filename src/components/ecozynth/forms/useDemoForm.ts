@@ -10,7 +10,8 @@ type Errors<V extends Values> = Partial<Record<keyof V & string, string>>
 
 /** Simulated network delay for demo submissions. */
 export const SUBMIT_DELAY_MS = 800
-export const simulateSubmit = () => new Promise<void>((resolve) => setTimeout(resolve, SUBMIT_DELAY_MS))
+export const simulateSubmit = () =>
+  new Promise<void>((resolve) => setTimeout(resolve, SUBMIT_DELAY_MS))
 
 /**
  * Minimal form state + validation for the demo (no extra dependencies).
@@ -35,7 +36,8 @@ export const useDemoForm = <V extends Values>({
   /** Put on the <form> as id={form.formId}; used to focus the first invalid field. */
   const formId = useId()
 
-  const rulesFor = (current: V): Rules<V> => (typeof rules === 'function' ? rules(current) : (rules ?? {}))
+  const rulesFor = (current: V): Rules<V> =>
+    typeof rules === 'function' ? rules(current) : (rules ?? {})
 
   const validateField = (name: keyof V & string, current: V) =>
     runValidators(current[name], rulesFor(current)[name], current)
@@ -89,17 +91,18 @@ export const useDemoForm = <V extends Values>({
   }
 
   /** Submit handler: validate, simulate the request, then call onValid. */
-  const handleSubmit = (onValid: (values: V) => void | Promise<void>) => async (event: FormEvent) => {
-    event.preventDefault()
-    if (!validate()) return
-    setSubmitting(true)
-    try {
-      if (simulate) await simulateSubmit()
-      await onValid(values)
-    } finally {
-      setSubmitting(false)
+  const handleSubmit =
+    (onValid: (values: V) => void | Promise<void>) => async (event: FormEvent) => {
+      event.preventDefault()
+      if (!validate()) return
+      setSubmitting(true)
+      try {
+        if (simulate) await simulateSubmit()
+        await onValid(values)
+      } finally {
+        setSubmitting(false)
+      }
     }
-  }
 
   /** Props for the demo field components. */
   const field = <K extends keyof V & string>(name: K) => ({

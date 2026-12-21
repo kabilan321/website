@@ -16,8 +16,14 @@ type ResponsiveImageProps = {
  * The files are already resized (public/images/site), so this uses a plain
  * <picture> instead of next/image to serve them as they are.
  */
-export const ResponsiveImage = ({ image, sizes, priority = false, className }: ResponsiveImageProps) => {
-  const srcSet = (ext: 'webp' | 'jpg') => image.widths.map((w) => `${image.base}-${w}.${ext} ${w}w`).join(', ')
+export const ResponsiveImage = ({
+  image,
+  sizes,
+  priority = false,
+  className,
+}: ResponsiveImageProps) => {
+  const srcSet = (ext: 'webp' | 'jpg') =>
+    image.widths.map((w) => `${image.base}-${w}.${ext} ${w}w`).join(', ')
   const smallest = image.widths[image.widths.length - 1]
   return (
     <picture>

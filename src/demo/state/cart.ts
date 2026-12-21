@@ -20,6 +20,8 @@ export type CartItem = {
   stock: number
   /** Solar kits need a site survey before installation. */
   requiresSurvey: boolean
+  /** First product photo, shown in the cart. */
+  image?: string
 }
 
 export type CartState = { items: CartItem[]; coupon: string | null }
@@ -32,11 +34,15 @@ const isCartState = (raw: unknown): raw is CartState =>
   Array.isArray((raw as CartState).items) &&
   ((raw as CartState).coupon === null || typeof (raw as CartState).coupon === 'string')
 
-const cartStore = createPersistentStore<CartState>('ecozynth-demo-cart', 'local', EMPTY_CART, (raw) =>
-  isCartState(raw) ? raw : null,
+const cartStore = createPersistentStore<CartState>(
+  'ecozynth-demo-cart',
+  'local',
+  EMPTY_CART,
+  (raw) => (isCartState(raw) ? raw : null),
 )
 
-const lineKey = (productId: string, variant?: string) => (variant ? `${productId}::${variant}` : productId)
+const lineKey = (productId: string, variant?: string) =>
+  variant ? `${productId}::${variant}` : productId
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 
@@ -56,7 +62,11 @@ export const addToCart = (product: Product, quantity = 1, variant?: string): num
       finalQty = clamp(existing.quantity + quantity, 1, existing.stock)
       return {
         ...cart,
-        items: cart.items.map((item) => (item.key === key ? { ...item, quantity: finalQty } : item)),
+        items: cart.items.map((item) =>
+          item.key === key
+            ? { ...item, quantity: finalQty, image: product.images?.[0] ?? item.image }
+            : item,
+        ),
       }
     }
     finalQty = clamp(quantity, 1, product.stock)
@@ -73,6 +83,7 @@ export const addToCart = (product: Product, quantity = 1, variant?: string): num
       quantity: finalQty,
       stock: product.stock,
       requiresSurvey: isSolarKit(product),
+      image: product.images?.[0],
     }
     return { ...cart, items: [...cart.items, item] }
   })
@@ -143,7 +154,10 @@ export type CartTotals = {
 export const getCartTotals = (cart: CartState): CartTotals => {
   const itemCount = cart.items.reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const mrpSavings = cart.items.reduce((sum, item) => sum + (item.mrp - item.price) * item.quantity, 0)
+  const mrpSavings = cart.items.reduce(
+    (sum, item) => sum + (item.mrp - item.price) * item.quantity,
+    0,
+  )
 
   const coupon = cart.coupon ? COUPONS[cart.coupon] : undefined
   const discountable = coupon
@@ -164,7 +178,8 @@ export const getCartTotals = (cart: CartState): CartTotals => {
     discount,
     shipping,
     total: afterDiscount + shipping,
-    freeShippingRemaining: itemCount === 0 ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - afterDiscount),
+    freeShippingRemaining:
+      itemCount === 0 ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - afterDiscount),
     hasSolarKit: cart.items.some((item) => item.requiresSurvey),
     couponLabel: coupon?.label ?? null,
   }

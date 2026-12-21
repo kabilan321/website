@@ -1,7 +1,8 @@
 'use client'
 
-import { MessageCircle, MessagesSquare, X } from 'lucide-react'
+import { MessageCircle, X } from 'lucide-react'
 import dynamic from 'next/dynamic'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
@@ -12,13 +13,17 @@ import { captureFirstTouch } from '../tracking'
 import { cn } from '../ui/cn'
 import { track } from './analytics'
 import { nudgeAllowed, nudgeText, waLink } from './entry'
+import { OPEN_CHAT_EVENT } from './events'
+import { playPop, unlockSound } from './sound'
 import type { ChatConfig } from './types'
 
 // The chat window's code loads only when someone opens it.
 const ChatPanel = dynamic(() => import('./ChatPanel'), { ssr: false })
 
 const NUDGE_SEEN = 'ecozynth-chat-nudge-seen' // sessionStorage: once per visit
-const NUDGE_CLOSED = 'ecozynth-chat-nudge-closed' // localStorage: closed by the visitor
+const NUDGE_CLOSED = 'ecozynth-chat-nudge-closed' // sessionStorage: closed by the visitor this visit
+/** The welcome bubble shows a few seconds after arrival (or sooner if the admin setting is shorter). */
+const NUDGE_MAX_DELAY_S = 4
 
 const storageGet = (store: 'local' | 'session', key: string) => {
   try {
@@ -61,15 +66,29 @@ export const ChatLauncher = () => {
     }
   }, [])
 
-  // Proactive nudge: once per visit, never after the visitor closed it.
+  // Browsers allow sound only after a click, tap or key press: get ready on the first one.
+  useEffect(() => {
+    const unlock = () => unlockSound()
+    window.addEventListener('pointerdown', unlock, { once: true })
+    window.addEventListener('keydown', unlock, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [])
+
+  // Welcome bubble: once per visit, a few seconds after arrival, with a soft sound.
   useEffect(() => {
     if (!config?.enabled || !config.proactive.enabled || open) return
     if (!nudgeAllowed(pathname, config.proactive.pages)) return
-    if (storageGet('session', NUDGE_SEEN) || storageGet('local', NUDGE_CLOSED)) return
+    if (storageGet('session', NUDGE_SEEN) || storageGet('session', NUDGE_CLOSED)) return
+    const delay = Math.min(config.proactive.delay_seconds, NUDGE_MAX_DELAY_S)
     const timer = window.setTimeout(() => {
       storageSet('session', NUDGE_SEEN)
       setNudgePath(pathname)
-    }, config.proactive.delay_seconds * 1000)
+      playPop()
+      track('chat_nudge_shown', { page: pathname })
+    }, delay * 1000)
     return () => window.clearTimeout(timer)
   }, [config, pathname, open])
 
@@ -79,6 +98,25 @@ export const ChatLauncher = () => {
     wasOpen.current = open
   }, [open])
 
+  // "Talk to an expert" buttons elsewhere on the page (e.g. the home hero) open the chat,
+  // or WhatsApp when the chat is off.
+  useEffect(() => {
+    const onOpen = () => {
+      if (config?.enabled) {
+        setNudgePath(null)
+        setOpen(true)
+        track('chat_open', { page: pathname, from: 'button' })
+      } else
+        window.open(
+          config?.whatsapp_number ? waLink(config.whatsapp_number) : CONTACT.whatsappHref,
+          '_blank',
+          'noopener',
+        )
+    }
+    window.addEventListener(OPEN_CHAT_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen)
+  }, [config, pathname])
+
   const position = raised ? 'bottom-24 lg:bottom-6' : 'bottom-4 sm:bottom-6'
 
   if (config === null || config?.enabled === false) {
@@ -86,7 +124,10 @@ export const ChatLauncher = () => {
     return (
       <a
         aria-label="Chat with us on WhatsApp"
-        className={cn('fixed right-4 z-30 inline-flex size-14 items-center justify-center rounded-full bg-success text-surface shadow-md hover:opacity-90', position)}
+        className={cn(
+          'fixed right-4 z-30 inline-flex size-14 items-center justify-center rounded-full bg-success text-surface shadow-md hover:opacity-90',
+          position,
+        )}
         href={number ? waLink(number) : CONTACT.whatsappHref}
         onClick={() => track('whatsapp_click', { from: 'floating_button' })}
         rel="noopener noreferrer"
@@ -106,21 +147,59 @@ export const ChatLauncher = () => {
 
   return (
     <>
-      {nudge && !open ? (
-        <div className={cn('fixed right-4 z-30 flex max-w-[260px] items-start gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-3 shadow-lg', raised ? 'bottom-44 lg:bottom-24' : 'bottom-22 sm:bottom-24')} role="status">
-          <button className="text-left text-sm text-ink" onClick={openChat} type="button">
-            {nudgeText(pathname)}
-          </button>
+      {nudge && !open && config ? (
+        <div
+          className={cn(
+            'eco-nudge-in fixed right-4 z-30 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-4 shadow-xl',
+            raised ? 'bottom-44 lg:bottom-24' : 'bottom-22 sm:bottom-24',
+          )}
+          role="status"
+        >
           <button
             aria-label="Close message"
-            className="-m-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-hover"
+            className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full text-muted hover:bg-surface-hover"
             onClick={() => {
-              storageSet('local', NUDGE_CLOSED)
+              storageSet('session', NUDGE_CLOSED)
               setNudgePath(null)
             }}
             type="button"
           >
             <X aria-hidden className="size-4" />
+          </button>
+          <div className="flex items-start gap-3 pr-6">
+            <span className="relative shrink-0">
+              <Image
+                alt=""
+                className="size-11 rounded-full"
+                height={44}
+                src="/brand/eco-assistant.svg"
+                unoptimized
+                width={44}
+              />
+              <span
+                aria-hidden
+                className={cn(
+                  'absolute right-0 bottom-0 size-3 rounded-full border-2 border-surface',
+                  config.is_open_now ? 'bg-brand-green' : 'bg-muted',
+                )}
+              />
+            </span>
+            <p className="text-sm text-ink">
+              <span className="block font-semibold">
+                {nudgeText(pathname, config.bot_name).title}
+              </span>
+              <span className="mt-0.5 block text-muted">
+                {nudgeText(pathname, config.bot_name).text}
+              </span>
+            </p>
+          </div>
+          <button
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-green-dark px-4 text-sm font-semibold text-surface hover:bg-brand-green"
+            onClick={openChat}
+            type="button"
+          >
+            <MessageCircle aria-hidden className="size-4" />
+            Let’s chat
           </button>
         </div>
       ) : null}
@@ -139,10 +218,24 @@ export const ChatLauncher = () => {
         ref={buttonRef}
         type="button"
       >
-        {open ? <X aria-hidden className="size-7" /> : <MessagesSquare aria-hidden className="size-7" />}
+        {open ? (
+          <X aria-hidden className="size-7" />
+        ) : (
+          <Image
+            alt=""
+            className="size-14 rounded-full"
+            height={56}
+            priority={false}
+            src="/brand/eco-assistant.svg"
+            unoptimized
+            width={56}
+          />
+        )}
       </button>
 
-      {open && config ? <ChatPanel config={config} onClose={() => setOpen(false)} pathname={pathname} /> : null}
+      {open && config ? (
+        <ChatPanel config={config} onClose={() => setOpen(false)} pathname={pathname} />
+      ) : null}
     </>
   )
 }

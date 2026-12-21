@@ -11,7 +11,11 @@ const noopSubscribe = () => () => {}
 export const Swatch = ({ token, use }: { token: string; use: string }) => {
   const hex = useSyncExternalStore(
     noopSubscribe,
-    () => getComputedStyle(document.documentElement).getPropertyValue(`--${token}`).trim().toUpperCase(),
+    () =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue(`--${token}`)
+        .trim()
+        .toUpperCase(),
     () => '',
   )
   return (

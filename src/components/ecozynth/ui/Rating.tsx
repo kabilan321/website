@@ -24,7 +24,11 @@ export const Rating = ({
       ))}
     </span>
     <span className="sr-only">Rated {value} out of 5</span>
-    {showValue ? <span aria-hidden className="font-medium text-ink">{value.toFixed(1)}</span> : null}
+    {showValue ? (
+      <span aria-hidden className="font-medium text-ink">
+        {value.toFixed(1)}
+      </span>
+    ) : null}
     {count !== undefined ? <span className="text-muted">({count})</span> : null}
   </div>
 )

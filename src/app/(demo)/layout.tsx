@@ -1,26 +1,31 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Poppins } from 'next/font/google'
+import { Inter_Tight, Manrope } from 'next/font/google'
 import type { ReactNode } from 'react'
 
 import { AnnouncementBar } from '@/components/ecozynth/layout/AnnouncementBar'
 import { DemoToaster } from '@/components/ecozynth/layout/DemoToaster'
 import { Footer } from '@/components/ecozynth/layout/Footer'
 import { Header } from '@/components/ecozynth/layout/Header'
+import { Preloader } from '@/components/ecozynth/layout/Preloader'
+import { SmoothScroll } from '@/components/ecozynth/layout/SmoothScroll'
+import { AuthModal } from '@/components/ecozynth/auth/AuthModal'
+import { CartDrawer } from '@/components/ecozynth/cart/CartDrawer'
+import { LeadFormModal } from '@/components/ecozynth/leads/LeadFormModal'
 import { ChatLauncher } from '@/components/ecozynth/chat/ChatLauncher'
 
 import './demo.css'
 
-const poppins = Poppins({
+const interTight = Inter_Tight({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
-  variable: '--font-poppins',
+  variable: '--font-inter-tight',
   display: 'swap',
 })
 
-const inter = Inter({
+const manrope = Manrope({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-inter',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-manrope',
   display: 'swap',
 })
 
@@ -39,8 +44,10 @@ export const viewport: Viewport = {
 
 export default function DemoLayout({ children }: { children: ReactNode }) {
   return (
-    <html className={`${poppins.variable} ${inter.variable}`} lang="en-IN">
+    <html className={`${interTight.variable} ${manrope.variable}`} lang="en-IN">
       <body className="flex min-h-dvh flex-col">
+        <Preloader />
+        <SmoothScroll />
         <a
           className="sr-only z-50 rounded-[var(--radius-ui)] bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
           href="#main"
@@ -54,6 +61,9 @@ export default function DemoLayout({ children }: { children: ReactNode }) {
         </main>
         <Footer />
         <ChatLauncher />
+        <AuthModal />
+        <CartDrawer />
+        <LeadFormModal />
         <DemoToaster />
       </body>
     </html>

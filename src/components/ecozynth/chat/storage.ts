@@ -20,7 +20,11 @@ export function loadChat(): SavedChat | null {
     const raw = window.localStorage.getItem(KEY)
     if (!raw) return null
     const saved = JSON.parse(raw) as SavedChat
-    if (!saved.session_id || !Array.isArray(saved.lines) || Date.now() - saved.saved_at > MAX_AGE_MS) {
+    if (
+      !saved.session_id ||
+      !Array.isArray(saved.lines) ||
+      Date.now() - saved.saved_at > MAX_AGE_MS
+    ) {
       window.localStorage.removeItem(KEY)
       return null
     }
@@ -32,7 +36,10 @@ export function loadChat(): SavedChat | null {
 
 export function saveChat(chat: Omit<SavedChat, 'saved_at'>): void {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify({ ...chat, lines: chat.lines.slice(-MAX_LINES), saved_at: Date.now() }))
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify({ ...chat, lines: chat.lines.slice(-MAX_LINES), saved_at: Date.now() }),
+    )
   } catch {
     // Storage full or blocked: the chat still works, it just won't resume.
   }

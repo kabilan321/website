@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { indiaStates } from '@/demo/data/india-states'
-import { CONTACT } from '@/demo/config'
+import { CALLBACK_TIME, CONTACT } from '@/demo/config'
 import { makeReference } from '@/demo/format'
 import { submitLead, type LeadDetail, type LeadFormType } from '@/lib/leads'
 import { loginWithEmail, loginWithPhone, registerUser } from '@/demo/state/auth'
@@ -123,7 +123,10 @@ const textOf = (values: Record<string, FieldValue>, ...names: string[]): string 
   return null
 }
 
-const divisionOf = (type: LeadFormType, values: Record<string, FieldValue>): 'aqua' | 'solar' | 'both' | null => {
+const divisionOf = (
+  type: LeadFormType,
+  values: Record<string, FieldValue>,
+): 'aqua' | 'solar' | 'both' | null => {
   if (type === 'solar_quote') return 'solar'
   if (type === 'water_test') return 'aqua'
   const pick = textOf(values, 'interest', 'requirement')?.toLowerCase()
@@ -131,16 +134,22 @@ const divisionOf = (type: LeadFormType, values: Record<string, FieldValue>): 'aq
 }
 
 /** Every answer with its label, so the admin can show it without code changes. */
-const detailsOf = (fields: DummyField[], values: Record<string, FieldValue>): Record<string, LeadDetail> => {
+const detailsOf = (
+  fields: DummyField[],
+  values: Record<string, FieldValue>,
+): Record<string, LeadDetail> => {
   const out: Record<string, LeadDetail> = {}
   for (const f of fields) {
     if (f.name === 'consent') continue
     const v = values[f.name]
-    if (v instanceof File) out[f.name] = { label: f.label, value: `${v.name} (customer will send it on WhatsApp)` }
+    if (v instanceof File)
+      out[f.name] = { label: f.label, value: `${v.name} (customer will send it on WhatsApp)` }
     else if (Array.isArray(v)) {
       if (v.length) out[f.name] = { label: f.label, value: v.join(', ') }
-    } else if (typeof v === 'string' && v.trim()) out[f.name] = { label: f.label, value: v.trim().slice(0, 1000) }
-    else if (typeof v === 'boolean' && f.type === 'checkbox') out[f.name] = { label: f.label, value: v ? 'Yes' : 'No' }
+    } else if (typeof v === 'string' && v.trim())
+      out[f.name] = { label: f.label, value: v.trim().slice(0, 1000) }
+    else if (typeof v === 'boolean' && f.type === 'checkbox')
+      out[f.name] = { label: f.label, value: v ? 'Yes' : 'No' }
   }
   return out
 }
@@ -168,7 +177,7 @@ export const DummyForm = ({
   fields,
   submitLabel = 'Submit',
   successTitle = 'Thank you! We have received your request.',
-  successText = 'Thank you. Our team will contact you within 24 hours.',
+  successText = `Thank you. Our team will call you ${CALLBACK_TIME}.`,
   referencePrefix,
   collection,
   action = 'none',
@@ -205,7 +214,10 @@ export const DummyForm = ({
       : fields
 
   const form = useDemoForm({
-    initialValues: Object.fromEntries(allFields.map((f) => [f.name, initialFor(f)])) as Record<string, FieldValue>,
+    initialValues: Object.fromEntries(allFields.map((f) => [f.name, initialFor(f)])) as Record<
+      string,
+      FieldValue
+    >,
     rules: Object.fromEntries(allFields.map((f) => [f.name, rulesFor(f)])),
     simulate: !leadType,
   })
@@ -245,11 +257,13 @@ export const DummyForm = ({
 
   const onValid = async (values: Record<string, FieldValue>) => {
     if (leadType) return sendLead(leadType, values)
-    const text = (name: string) => (typeof values[name] === 'string' ? (values[name] as string) : '')
+    const text = (name: string) =>
+      typeof values[name] === 'string' ? (values[name] as string) : ''
 
     if (action === 'login-phone') loginWithPhone(text('phone'))
     if (action === 'login-email') loginWithEmail(text('email'))
-    if (action === 'register') registerUser({ name: text('name'), phone: text('phone'), email: text('email') })
+    if (action === 'register')
+      registerUser({ name: text('name'), phone: text('phone'), email: text('email') })
     if (action === 'checkout') clearCart()
 
     if (successHref) {
@@ -329,7 +343,7 @@ export const DummyForm = ({
       {allFields.map((field) => {
         const props = form.field(field.name)
         const common = {
-          className: cn(field.full && 'sm:col-span-2'),
+          className: cn(field.full && 'sm:col-span-full'),
           hint: field.hint,
           label: field.label,
           name: field.name,
@@ -356,7 +370,7 @@ export const DummyForm = ({
             return (
               <RadioGroup
                 {...common}
-                className={cn('sm:col-span-2', common.className)}
+                className={cn('sm:col-span-full', common.className)}
                 columns={2}
                 error={props.error}
                 key={field.name}
@@ -371,7 +385,7 @@ export const DummyForm = ({
             return (
               <CheckboxGroup
                 {...common}
-                className={cn('sm:col-span-2', common.className)}
+                className={cn('sm:col-span-full', common.className)}
                 error={props.error}
                 key={field.name}
                 onBlur={props.onBlur}
@@ -383,7 +397,7 @@ export const DummyForm = ({
           case 'checkbox':
             return (
               <CheckboxField
-                className="sm:col-span-2"
+                className="sm:col-span-full"
                 checked={props.value === true}
                 error={props.error}
                 key={field.name}
@@ -397,7 +411,7 @@ export const DummyForm = ({
             return (
               <TextareaField
                 {...common}
-                className="sm:col-span-2"
+                className="sm:col-span-full"
                 error={props.error}
                 key={field.name}
                 onBlur={props.onBlur}
@@ -407,7 +421,14 @@ export const DummyForm = ({
             )
           case 'date':
             return (
-              <DateField {...common} error={props.error} key={field.name} onBlur={props.onBlur} onChange={onText} value={str} />
+              <DateField
+                {...common}
+                error={props.error}
+                key={field.name}
+                onBlur={props.onBlur}
+                onChange={onText}
+                value={str}
+              />
             )
           case 'file':
             return (
@@ -426,9 +447,20 @@ export const DummyForm = ({
               field.type === 'email'
                 ? { type: 'email' as const, autoComplete: 'email' }
                 : field.type === 'phone'
-                  ? { type: 'tel' as const, inputMode: 'numeric' as const, autoComplete: 'tel-national', maxLength: 10, prefix: '+91' }
+                  ? {
+                      type: 'tel' as const,
+                      inputMode: 'numeric' as const,
+                      autoComplete: 'tel-national',
+                      maxLength: 10,
+                      prefix: '+91',
+                    }
                   : field.type === 'pincode'
-                    ? { type: 'tel' as const, inputMode: 'numeric' as const, autoComplete: 'postal-code', maxLength: 6 }
+                    ? {
+                        type: 'tel' as const,
+                        inputMode: 'numeric' as const,
+                        autoComplete: 'postal-code',
+                        maxLength: 6,
+                      }
                     : field.type === 'password'
                       ? { type: 'password' as const, autoComplete: 'current-password' }
                       : field.type === 'name'
@@ -449,7 +481,7 @@ export const DummyForm = ({
         }
       })}
       {error ? (
-        <div aria-live="assertive" className="flex flex-col gap-3 sm:col-span-2">
+        <div aria-live="assertive" className="flex flex-col gap-3 sm:col-span-full">
           <FormError message={error} />
           <div className="flex flex-wrap gap-3">
             <a
@@ -469,10 +501,10 @@ export const DummyForm = ({
           </div>
         </div>
       ) : null}
-      <div className="sm:col-span-2">
+      <div className="sm:col-span-full">
         <SubmitButton loading={form.submitting}>{submitLabel}</SubmitButton>
         {leadType ? (
-          <p className="mt-2 text-xs text-muted">
+          <p className="mt-2 text-sm text-muted">
             We use your details only to answer this request.{' '}
             <Link className="underline" href="/policies/privacy-policy">
               Privacy policy

@@ -18,7 +18,9 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', {
 })
 
 /** "12 Nov 2026" */
-export const formatDate = (value: string | Date): string => dateFormat.format(new Date(value))
+/** "12 Nov 2026"; some runtimes print September as "Sept", so it is normalised to "Sep". */
+export const formatDate = (value: string | Date): string =>
+  dateFormat.format(new Date(value)).replace('Sept', 'Sep')
 
 /** Discount percentage between MRP and price, rounded. */
 export const discountPercent = (price: number, mrp: number): number =>

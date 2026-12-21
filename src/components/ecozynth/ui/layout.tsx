@@ -1,10 +1,14 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from './cn'
+import { Eyebrow } from './Eyebrow'
 
 /** Page-width container with responsive gutters. */
 export const Container = ({ className, ...props }: ComponentProps<'div'>) => (
-  <div className={cn('mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8', className)} {...props} />
+  <div
+    className={cn('mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-12', className)}
+    {...props}
+  />
 )
 
 /** Vertical section spacing, optionally on the alternate background. */
@@ -23,8 +27,11 @@ export const SectionHeading = ({
   action,
   as: Heading = 'h2',
   id,
+  eyebrow,
 }: {
   title: string
+  /** Small pill above the title (bolt + label + leaf). */
+  eyebrow?: string
   description?: string
   action?: ReactNode
   as?: 'h1' | 'h2' | 'h3'
@@ -32,6 +39,7 @@ export const SectionHeading = ({
 }) => (
   <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div className="max-w-2xl">
+      {eyebrow ? <Eyebrow className="mb-3">{eyebrow}</Eyebrow> : null}
       <Heading className="text-xl font-semibold sm:text-2xl" id={id}>
         {title}
       </Heading>
